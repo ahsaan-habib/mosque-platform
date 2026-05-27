@@ -76,7 +76,7 @@ class BlogPost extends Model
     public function getFeaturedImageUrlAttribute(): ?string
     {
         return $this->featured_image_path
-            ? Storage::url($this->featured_image_path)
+            ? Storage::disk('public')->url($this->featured_image_path)
             : null;
     }
 

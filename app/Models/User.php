@@ -56,7 +56,7 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar_path) {
-            return Storage::url($this->avatar_path);
+            return Storage::disk('public')->url($this->avatar_path);
         }
 
         // Gravatar fallback

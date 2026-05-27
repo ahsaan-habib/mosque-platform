@@ -90,12 +90,15 @@
 
     .site-brand__name {
         display: block;
-        max-width: 20rem;
-        font-size: 1.2rem;
+        max-width: 14rem;
+        font-size: 1.1rem;
         font-weight: 800;
         line-height: 1.05;
         color: #052e16;
         letter-spacing: 0.01em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
         text-wrap: balance;
     }
@@ -826,8 +829,8 @@
         }
 
         .site-brand__name {
-            max-width: 31rem;
-            font-size: 1.42rem;
+            max-width: 16rem;
+            font-size: 1.2rem;
         }
     }
 

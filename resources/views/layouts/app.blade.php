@@ -53,20 +53,38 @@
                     </span>
                 </a>
 
-                <nav class="hidden items-center gap-6 text-sm md:flex xl:gap-7 xl:text-[1.02rem]">
+                <nav class="hidden items-center gap-3 text-sm lg:flex xl:gap-4">
                     <a class="nav-link" href="{{ route('home') }}">{{ __('ui.nav.home') }}</a>
                     <a class="nav-link" href="{{ route('prayer.live') }}">{{ __('ui.nav.prayer_times') }}</a>
                     <a class="nav-link" href="{{ route('notices.index') }}">{{ __('ui.nav.notices') }}</a>
                     <a class="nav-link" href="{{ route('announcements.index') }}">{{ __('ui.nav.announcements') }}</a>
                     <a class="nav-link" href="{{ route('events.index') }}">{{ __('ui.nav.events') }}</a>
                     <a class="nav-link" href="{{ route('gallery.index') }}">{{ __('ui.nav.gallery') }}</a>
-                    <a class="nav-link" href="{{ route('blog.index') }}">Blog</a>
-                    <a class="nav-link" href="{{ route('feedback.create') }}">Feedback</a>
 
-                    <a class="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 font-medium text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 xl:px-5 xl:py-2.5"
+                    {{-- More dropdown: Blog + Feedback --}}
+                    <div class="relative group">
+                        <button type="button"
+                            class="nav-link flex items-center gap-1"
+                            aria-haspopup="true">
+                            More
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-3.5 w-3.5 opacity-50">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        <div class="absolute left-0 top-full mt-2 w-44 rounded-2xl border border-slate-200 bg-white shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                            <a href="{{ route('blog.index') }}"
+                                class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded-t-2xl transition">
+                                ✍ Blog
+                            </a>
+                            <a href="{{ route('feedback.create') }}"
+                                class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded-b-2xl border-t border-slate-100 transition">
+                                💬 Feedback
+                            </a>
+                        </div>
+                    </div>
+
+                    <a class="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 font-medium text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100"
                         href="{{ route('donate') }}">{{ __('ui.nav.donate') }}</a>
-
-                    <x-language-switcher />
 
                     {{-- Notification bell --}}
                     <button type="button" id="notif-bell"
@@ -81,7 +99,7 @@
                             class="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 shadow hidden"></span>
                     </button>
 
-                    {{-- Auth: profile or sign in --}}
+                    {{-- Auth: profile dropdown or sign in --}}
                     @auth
                         <div class="relative group">
                             <button
@@ -89,9 +107,9 @@
                                 aria-label="User menu" aria-haspopup="true">
                                 <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}"
                                     class="h-6 w-6 rounded-full object-cover">
-                                <span>{{ Str::limit(auth()->user()->name, 18) }}</span>
+                                <span class="max-w-[9rem] truncate">{{ auth()->user()->name }}</span>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-                                    class="h-4 w-4 opacity-50">
+                                    class="h-4 w-4 opacity-50 flex-shrink-0">
                                     <path fill-rule="evenodd"
                                         d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
                                         clip-rule="evenodd" />
@@ -100,9 +118,9 @@
 
                             {{-- Dropdown menu --}}
                             <div
-                                class="absolute right-0 mt-0 w-56 rounded-2xl border border-slate-200 bg-white shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                                class="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-slate-200 bg-white shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                                 <a href="{{ route('profile.index') }}"
-                                    class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-b border-slate-100 transition">
+                                    class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-b border-slate-100 transition rounded-t-2xl">
                                     👤 My Profile
                                 </a>
                                 @if (auth()->user()->is_admin)
@@ -111,13 +129,13 @@
                                         ⚙ Admin Panel
                                     </a>
                                 @endif
-                                <div class="border-t border-slate-100 px-5 py-3">
+                                <div class="px-5 py-3 border-b border-slate-100">
                                     <x-language-switcher compact />
                                 </div>
-                                <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-100">
+                                <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit"
-                                        class="w-full px-5 py-3 text-sm font-medium text-rose-600 hover:bg-rose-50 transition text-left">
+                                        class="w-full px-5 py-3 text-sm font-medium text-rose-600 hover:bg-rose-50 transition text-left rounded-b-2xl">
                                         🚪 Sign Out
                                     </button>
                                 </form>
@@ -131,14 +149,14 @@
                     @endauth
                 </nav>
 
-                <button type="button" class="mobile-menu-button md:hidden" data-mobile-menu-toggle
+                <button type="button" class="mobile-menu-button lg:hidden" data-mobile-menu-toggle
                     aria-expanded="false" aria-controls="mobile-site-menu" aria-label="Open navigation menu">
                     <span></span><span></span><span></span>
                 </button>
             </div>
 
-            <div class="mobile-menu-backdrop md:hidden" data-mobile-menu-backdrop hidden></div>
-            <div id="mobile-site-menu" class="mobile-menu md:hidden" data-mobile-menu hidden>
+            <div class="mobile-menu-backdrop lg:hidden" data-mobile-menu-backdrop hidden></div>
+            <div id="mobile-site-menu" class="mobile-menu lg:hidden" data-mobile-menu hidden>
                 <div class="mobile-menu__inner">
                     <x-language-switcher compact />
                     <a class="mobile-menu__link" href="{{ route('home') }}">{{ __('ui.nav.home') }}</a>

@@ -1,0 +1,49 @@
+# ── Version control ───────────────────────────────────────────────────────────
+.git
+.gitignore
+.gitattributes
+
+# ── Environment (never include secrets) ───────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Development tools ─────────────────────────────────────────────────────────
+.vscode
+.idea
+.nova
+.zed
+.fleet
+.phpactor.json
+
+# ── PHP/Composer ──────────────────────────────────────────────────────────────
+vendor/
+.phpunit.cache
+.phpunit.result.cache
+phpunit.xml
+tests/
+
+# ── Node / Frontend ───────────────────────────────────────────────────────────
+node_modules/
+
+# ── Laravel runtime / generated ───────────────────────────────────────────────
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*
+public/hot
+
+# ── Distribution artifacts ────────────────────────────────────────────────────
+dist/
+public/build/
+
+# ── OS artifacts ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+
+# ── Documentation (not needed in production image) ────────────────────────────
+docs/
+*.md
+!README.md

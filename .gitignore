@@ -1,0 +1,53 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/dist
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# All environment variants — only .env.example is committed
+.env.*
+!.env.example
+".env live"
+".env live 2"
+".env dev"
+".env live*"
+
+# Uploaded user files (contain mosque-specific media)
+/storage/app/public/*
+!/storage/app/public/.gitkeep
+
+# Runtime directories (keep structure via .gitkeep)
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitkeep
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitkeep
+/storage/framework/views/*
+!/storage/framework/views/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+# SQLite dev database (contains local data, not for public)
+/database/database.sqlite
+
+# Docker runtime (not source)
+docker-compose.override.yml

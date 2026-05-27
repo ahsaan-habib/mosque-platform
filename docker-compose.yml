@@ -1,0 +1,118 @@
+###############################################################################
+# Mosque Portal — Docker Compose (Development)
+###############################################################################
+#
+# Quick start:
+#   cp .env.example .env          # Configure your mosque settings
+#   docker compose up -d          # Start all services
+#   docker compose logs -f app    # Follow logs
+#
+# The app will be available at http://localhost:8080
+# Admin panel:               http://localhost:8080/admin
+#
+# Default admin credentials (change after first login!):
+#   Email:    value of MOSQUE_ADMIN_EMAIL in .env  (default: admin@mosque.local)
+#   Password: value of MOSQUE_ADMIN_PASSWORD in .env (default: password)
+###############################################################################
+
+services:
+
+  # ── Application (PHP-FPM + Nginx + Queue Worker) ───────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    container_name: mosque_app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    env_file:
+      - .env
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-mosque}
+      DB_USERNAME: ${DB_USERNAME:-mosque_user}
+      DB_PASSWORD: ${DB_PASSWORD:-mosque_secret}
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: database
+    volumes:
+      # Persist uploaded files (logos, images, prayer-time Excel imports)
+      - mosque_storage:/var/www/html/storage/app
+      # Mount local source in dev so you can edit without rebuilding
+      # Comment out the next two lines in production
+      - ./app:/var/www/html/app
+      - ./resources:/var/www/html/resources
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - mosque_net
+
+  # ── MySQL Database ─────────────────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: mosque_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-mosque}
+      MYSQL_USER: ${DB_USERNAME:-mosque_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-mosque_secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-mosque_root_secret}
+    volumes:
+      - mosque_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-mosque_root_secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mosque_net
+
+  # ── Redis (cache + sessions) ───────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: mosque_redis
+    restart: unless-stopped
+    volumes:
+      - mosque_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - mosque_net
+
+  # ── phpMyAdmin (dev only — database GUI) ───────────────────────────────────
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: mosque_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "${PMA_PORT:-8081}:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: ${DB_ROOT_PASSWORD:-mosque_root_secret}
+    depends_on:
+      - db
+    networks:
+      - mosque_net
+    profiles:
+      - tools  # Only starts when: docker compose --profile tools up
+
+volumes:
+  mosque_storage:
+  mosque_db:
+  mosque_redis:
+
+networks:
+  mosque_net:
+    driver: bridge

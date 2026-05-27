@@ -100,7 +100,7 @@
 
                             {{-- Dropdown menu --}}
                             <div
-                                class="absolute right-0 mt-0 w-48 rounded-2xl border border-slate-200 bg-white shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                                class="absolute right-0 mt-0 w-56 rounded-2xl border border-slate-200 bg-white shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                                 <a href="{{ route('profile.index') }}"
                                     class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-b border-slate-100 transition">
                                     👤 My Profile
@@ -111,6 +111,9 @@
                                         ⚙ Admin Panel
                                     </a>
                                 @endif
+                                <div class="border-t border-slate-100 px-5 py-3">
+                                    <x-language-switcher compact />
+                                </div>
                                 <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-100">
                                     @csrf
                                     <button type="submit"

@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\Blade;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void
-    {
-    }
+    public function register(): void {}
 
     public function boot(): void
     {
@@ -40,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
     private function registerViteHelper(): void
     {
         $manifestPath = public_path('build/manifest.json');
-        
+
         // If manifest doesn't exist and we're not in a testing environment,
         // check if user needs to build assets
         if (!file_exists($manifestPath) && !app()->runningUnitTests() && !app()->runningInConsole()) {

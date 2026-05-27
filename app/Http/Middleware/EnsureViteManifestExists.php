@@ -13,11 +13,11 @@ class EnsureViteManifestExists
         // Only check in local/development environments where this is likely to be an issue
         if (!app()->isProduction() && !app()->runningInConsole()) {
             $manifestPath = public_path('build/manifest.json');
-            
+
             if (!file_exists($manifestPath)) {
                 // Check if Vite dev server is running
                 $viteServerRunning = $this->isViteServerRunning();
-                
+
                 if (!$viteServerRunning) {
                     // Neither manifest nor dev server exists
                     return response(
@@ -153,16 +153,16 @@ class EnsureViteManifestExists
     <div class="container">
         <span class="emoji">🚧</span>
         <h1>Vite Assets Not Found</h1>
-        
+
         <p>The application is running without the Vite dev server and built assets are not present. This happens when running <code>php artisan serve</code> alone.</p>
-        
+
         <div class="solution">
             <h3>✅ Solution 1: Recommended (Development)</h3>
             <p>Start everything with one command (Laravel server, Vite dev server, and queue listener):</p>
             <div class="command-block">$ composer run dev</div>
             <p>Then visit <a href="http://localhost:8000">http://localhost:8000</a></p>
         </div>
-        
+
         <div class="solution">
             <h3>✅ Solution 2: Build Assets First</h3>
             <p>Build assets for production, then start Laravel server:</p>

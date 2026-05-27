@@ -17,6 +17,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
+            \App\Http\Middleware\EnsureViteManifestExists::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('admin.login'));

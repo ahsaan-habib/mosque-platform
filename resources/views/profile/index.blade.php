@@ -65,6 +65,14 @@
                     ⚙ Admin Panel →
                 </a>
             @endif
+
+            {{-- Logout --}}
+            <form method="POST" action="{{ route('logout') }}" class="mt-6">
+                @csrf
+                <button type="submit" class="w-full rounded-full border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-medium text-rose-700 transition hover:border-rose-300 hover:bg-rose-100">
+                    🚪 Sign Out
+                </button>
+            </form>
         </aside>
 
         {{-- ── Main Content ───────────────────────────────────────────────────── --}}

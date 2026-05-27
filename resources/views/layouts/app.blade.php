@@ -79,12 +79,35 @@
 
                     {{-- Auth: profile or sign in --}}
                     @auth
-                        <a href="{{ route('profile.index') }}"
-                            class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700">
-                            <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}"
-                                class="h-6 w-6 rounded-full object-cover">
-                            <span>{{ Str::limit(auth()->user()->name, 18) }}</span>
-                        </a>
+                        <div class="relative group">
+                            <button class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                                aria-label="User menu" aria-haspopup="true">
+                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}"
+                                    class="h-6 w-6 rounded-full object-cover">
+                                <span>{{ Str::limit(auth()->user()->name, 18) }}</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 opacity-50">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                            
+                            {{-- Dropdown menu --}}
+                            <div class="absolute right-0 mt-0 w-48 rounded-2xl border border-slate-200 bg-white shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                                <a href="{{ route('profile.index') }}" class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-b border-slate-100 transition">
+                                    👤 My Profile
+                                </a>
+                                @if (auth()->user()->is_admin)
+                                    <a href="{{ route('admin.dashboard') }}" class="block px-5 py-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50 border-b border-slate-100 transition">
+                                        ⚙ Admin Panel
+                                    </a>
+                                @endif
+                                <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-100">
+                                    @csrf
+                                    <button type="submit" class="w-full px-5 py-3 text-sm font-medium text-rose-600 hover:bg-rose-50 transition text-left">
+                                        🚪 Sign Out
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                     @else
                         <a href="{{ route('login') }}"
                             class="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700">

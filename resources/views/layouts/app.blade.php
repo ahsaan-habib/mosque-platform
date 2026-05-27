@@ -86,6 +86,9 @@
                     <a class="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 font-medium text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100"
                         href="{{ route('donate') }}">{{ __('ui.nav.donate') }}</a>
 
+                    {{-- Language switcher — visible to all users (guests + logged-in) --}}
+                    <x-language-switcher no-label />
+
                     {{-- Notification bell --}}
                     <button type="button" id="notif-bell"
                         class="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
@@ -129,9 +132,6 @@
                                         ⚙ Admin Panel
                                     </a>
                                 @endif
-                                <div class="px-5 py-3 border-b border-slate-100">
-                                    <x-language-switcher compact />
-                                </div>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit"

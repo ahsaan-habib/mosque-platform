@@ -1,6 +1,7 @@
 @props([
-    'compact' => false,
-    'class' => '',
+    'compact'  => false,
+    'noLabel'  => false,
+    'class'    => '',
 ])
 
 @php
@@ -17,7 +18,9 @@
 
 @if(count($supportedLocales) > 1)
 <div {{ $attributes->class(['language-switcher', 'language-switcher--compact' => $compact, $class]) }}>
+    @unless($noLabel)
     <span class="language-switcher__label">{{ __('ui.locale_switch') }}</span>
+    @endunless
     <div class="language-switcher__actions">
         @foreach ($supportedLocales as $locale)
             <form method="POST" action="{{ route('language.switch') }}">

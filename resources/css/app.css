@@ -51,6 +51,7 @@
     .nav-link {
         color: rgba(15, 23, 42, 0.72);
         transition: 180ms ease;
+        white-space: nowrap;
     }
 
     .nav-link:hover {

@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Docker Ready](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](#docker-quick-start)
 
-[Live Demo](#) · [Quick Start](#quick-start) · [Docker](#docker-quick-start) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
+[Live Demo](https://joensuunmoskeija.fi) · [Quick Start](#quick-start) · [Docker](#docker-quick-start) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
 
 </div>
 

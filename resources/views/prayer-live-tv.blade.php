@@ -188,12 +188,10 @@
             font-size: 1.05rem;
         }
 
+        /* Filling the card is the shared behaviour now; the board only differs
+           in the gap between rows. */
         .tv-scale .prayer-live-table {
-            overflow-y: auto;
-            padding-right: 0.15rem;
             gap: 0.9rem;
-            grid-template-rows: repeat(6, minmax(0, 1fr));
-            align-content: stretch;
         }
 
         .tv-scale .prayer-live-row {
@@ -207,6 +205,26 @@
 
         .tv-scale .prayer-live-row .text-5xl {
             font-size: 3.45rem;
+        }
+
+        /* The name on the board. The shared rules size it off the viewport,
+           which here is the 1920x1080 stage scaled to fit — vw units would
+           shrink with the board instead of holding their share of it. */
+        .tv-scale .site-title {
+            gap: 0.4rem;
+            max-width: 26ch;
+        }
+
+        .tv-scale .site-title__latin {
+            font-size: 3.5rem;
+        }
+
+        .tv-scale .site-title__arabic {
+            font-size: 2.2rem;
+        }
+
+        .tv-scale .site-title__rule {
+            width: 4rem;
         }
 
         /* The current-time card on the board. The shared styles size it off the
@@ -230,16 +248,6 @@
             height: 8.6rem;
         }
 
-        .tv-scale .prayer-times-head__cell {
-            font-size: 0.9rem;
-            letter-spacing: 0.12em;
-        }
-
-        .tv-scale .prayer-times-head__icon {
-            width: 1.2rem;
-            height: 1.2rem;
-        }
-
         /* The table on the board. The shared styles in app.css are sized off the
            viewport, which on this page is the 1920x1080 stage scaled to fit —
            so vw units there would shrink with the whole board instead of
@@ -251,12 +259,13 @@
         }
 
         .tv-scale .prayer-times-head {
-            padding: 0 1.15rem 0.7rem;
+            padding: 0.6rem 1.15rem;
+            margin-bottom: 0.8rem;
         }
 
         .tv-scale .prayer-times-head__cell {
-            font-size: 0.82rem;
-            letter-spacing: 0.1em;
+            font-size: 0.9rem;
+            letter-spacing: 0.12em;
         }
 
         .tv-scale .prayer-times-head__icon {
@@ -415,8 +424,7 @@
                     data-translations='{{ $prayerWidgetTranslations }}' data-live-prayer-screen>
                     <section class="prayer-live-hero">
                         <p class="section-kicker">{{ __('ui.nav.prayer_times') }}</p>
-                        <h1 class="prayer-live-title mt-4 max-w-4xl font-semibold leading-tight">
-                            {{ $siteName }}</h1>
+                        <x-site-title :name="$siteName" class="mt-4" />
                         <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-600">
                             {{ __('ui.prayer.today_live_copy') }}</p>
                         <div class="prayer-live-hero-panels mt-10 grid gap-5">

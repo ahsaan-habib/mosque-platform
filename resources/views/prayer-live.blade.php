@@ -150,8 +150,7 @@
         data-translations='{{ $prayerWidgetTranslations }}' data-live-prayer-screen>
         <section class="prayer-live-hero">
             <p class="section-kicker">{{ __('ui.nav.prayer_times') }}</p>
-            <h1 class="prayer-live-title mt-4 max-w-4xl font-semibold leading-tight">
-                {{ $siteName }}</h1>
+            <x-site-title :name="$siteName" class="mt-4" />
             <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-600">{{ __('ui.prayer.today_live_copy') }}</p>
             <div class="prayer-live-hero-panels mt-10 grid gap-5">
                 {{-- The current time is the one thing on this screen that is true right

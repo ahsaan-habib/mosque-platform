@@ -366,6 +366,14 @@ class PrayerTimingController extends Controller
             'rows.*.maghrib' => ['required', 'date_format:H:i'],
             'rows.*.isha' => ['required', 'date_format:H:i'],
             'rows.*.jumuah' => ['nullable', 'date_format:H:i'],
+            // Blank is meaningful here: it means "follow config/mosque.php"
+            // rather than "no congregation", so it is nullable, never required.
+            'rows.*.iqama_fajr' => ['nullable', 'date_format:H:i'],
+            'rows.*.iqama_dhuhr' => ['nullable', 'date_format:H:i'],
+            'rows.*.iqama_asr' => ['nullable', 'date_format:H:i'],
+            'rows.*.iqama_maghrib' => ['nullable', 'date_format:H:i'],
+            'rows.*.iqama_isha' => ['nullable', 'date_format:H:i'],
+            'rows.*.iqama_jumuah' => ['nullable', 'date_format:H:i'],
             'rows.*.special_label' => ['nullable', 'string', 'max:255'],
             'rows.*.notes' => ['nullable', 'string'],
         ]);
@@ -568,6 +576,12 @@ class PrayerTimingController extends Controller
             'hijri_label' => ['nullable', 'string', 'max:255'],
             'special_label' => ['nullable', 'string', 'max:255'],
             'jumuah' => ['nullable', 'date_format:H:i'],
+            'iqama_fajr' => ['nullable', 'date_format:H:i'],
+            'iqama_dhuhr' => ['nullable', 'date_format:H:i'],
+            'iqama_asr' => ['nullable', 'date_format:H:i'],
+            'iqama_maghrib' => ['nullable', 'date_format:H:i'],
+            'iqama_isha' => ['nullable', 'date_format:H:i'],
+            'iqama_jumuah' => ['nullable', 'date_format:H:i'],
             'notes' => ['nullable', 'string'],
         ]));
     }
@@ -582,6 +596,17 @@ class PrayerTimingController extends Controller
 
         if (array_key_exists('jumuah', $payload)) {
             $payload['jumuah'] = $this->normalizeTime($payload['jumuah']);
+        }
+
+        // Clearing an iqama field puts that day back under the config rule —
+        // it must store null, not an empty string, or the column stops being
+        // the "has the mosque overridden this?" answer the screens ask.
+        foreach (PrayerTiming::IQAMA_PRAYERS as $prayer) {
+            $field = 'iqama_'.$prayer;
+
+            if (array_key_exists($field, $payload)) {
+                $payload[$field] = $this->normalizeTime($payload[$field]);
+            }
         }
 
         foreach (['hijri_year', 'hijri_month', 'hijri_day'] as $field) {

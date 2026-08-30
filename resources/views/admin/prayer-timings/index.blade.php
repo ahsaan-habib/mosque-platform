@@ -275,13 +275,12 @@ Dhul Hijjah"></textarea>
                             <tr>
                                 <th>Date</th>
                                 <th>Hijri</th>
-                                <th>Fajr</th>
-                                <th>Sunrise</th>
-                                <th>Dhuhr</th>
-                                <th>Asr</th>
-                                <th>Maghrib</th>
-                                <th>Isha</th>
-                                <th>Jumuah</th>
+                                @foreach (['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Jumuah'] as $prayerHeading)
+                                    <th>
+                                        {{ $prayerHeading }}
+                                        <span class="block text-[0.68rem] font-normal normal-case tracking-normal text-slate-400">Azan / Iqama</span>
+                                    </th>
+                                @endforeach
                                 <th>Special</th>
                                 <th>Manual</th>
                             </tr>
@@ -306,10 +305,37 @@ Dhul Hijjah"></textarea>
                                             <p class="text-xs text-slate-500">Saved display: {{ $timing->hijriDisplay() ?: 'No Hijri label yet' }}</p>
                                         </div>
                                     </td>
-                                    @foreach (['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as $field)
-                                        <td><input class="form-input min-w-28" type="time" name="rows[{{ $timing->id }}][{{ $field }}]" value="{{ old("rows.$timing->id.$field", substr((string) $timing->{$field}, 0, 5)) }}" required></td>
+                                    {{-- Azan above, iqama below, in one cell per prayer. Six more
+                                         columns would push the month off the side of the screen, and
+                                         a congregation time belongs next to the call it follows. --}}
+                                    @foreach (['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha', 'jumuah'] as $field)
+                                        @php($isJumuah = $field === 'jumuah')
+                                        <td>
+                                            <input class="form-input min-w-28" type="time"
+                                                name="rows[{{ $timing->id }}][{{ $field }}]"
+                                                value="{{ old("rows.$timing->id.$field", $timing->{$field} ? substr((string) $timing->{$field}, 0, 5) : '') }}"
+                                                @if (! $isJumuah) required @endif>
+
+                                            @if (in_array($field, \App\Models\PrayerTiming::IQAMA_PRAYERS, true))
+                                                @php($autoIqama = \App\Models\PrayerTiming::deriveIqama($timing->{$field}, $field))
+                                                <input class="form-input min-w-28 mt-2" type="time"
+                                                    name="rows[{{ $timing->id }}][iqama_{{ $field }}]"
+                                                    value="{{ old("rows.$timing->id.iqama_$field", $timing->explicitIqamaFor($field)) }}">
+                                                {{-- Empty means "follow the rule", so the rule's answer is
+                                                     shown rather than pre-filled: typing the derived value
+                                                     into the box would freeze it against later changes. --}}
+                                                <p class="mt-1 text-[0.68rem] leading-tight {{ $timing->hasExplicitIqamaFor($field) ? 'text-amber-700' : 'text-slate-400' }}">
+                                                    @if ($timing->hasExplicitIqamaFor($field))
+                                                        Set by hand · auto is {{ $autoIqama ?: '—' }}
+                                                    @else
+                                                        Auto {{ $autoIqama ?: '—' }}
+                                                    @endif
+                                                </p>
+                                            @else
+                                                <p class="mt-2 text-[0.68rem] leading-tight text-slate-400">No congregation</p>
+                                            @endif
+                                        </td>
                                     @endforeach
-                                    <td><input class="form-input min-w-28" type="time" name="rows[{{ $timing->id }}][jumuah]" value="{{ old("rows.$timing->id.jumuah", $timing->jumuah ? substr((string) $timing->jumuah, 0, 5) : '') }}"></td>
                                     <td>
                                         <div class="grid min-w-44 gap-3">
                                             <input class="form-input" name="rows[{{ $timing->id }}][special_label]" value="{{ old("rows.$timing->id.special_label", $timing->special_label) }}" placeholder="Special">

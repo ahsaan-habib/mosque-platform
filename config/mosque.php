@@ -104,6 +104,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Iqama (Congregation) Times
+    |--------------------------------------------------------------------------
+    |
+    | The azan time is when the prayer window opens; the iqama is when the
+    | congregation actually stands. A mosque sets its own iqama times, so every
+    | one of these can be typed in per day in the admin — this is only what is
+    | shown when nobody has.
+    |
+    | `offset` is minutes after the azan — the clean starting point is Fajr +20,
+    | Dhuhr +30, Asr +15, Maghrib +5, Isha +15, which is what ships here. Change
+    | them per mosque in .env, or override any single day in the admin.
+    |
+    |   Fajr 04:01 → +20 → 04:21
+    |   Maghrib 20:39 → +5 → 20:44
+    |
+    | `round` is optional and off by default. Set it to 15 for a prayer whose
+    | congregation is announced on the quarter hour (04:21 → 04:30) rather than
+    | at whatever minute the offset lands on. Rounding is always *up*, so the
+    | iqama can never fall before the offset allows.
+    |
+    */
+
+    'iqama' => [
+        'fajr'    => ['offset' => (int) env('MOSQUE_IQAMA_FAJR_OFFSET', 20),    'round' => (int) env('MOSQUE_IQAMA_FAJR_ROUND', 0)],
+        'dhuhr'   => ['offset' => (int) env('MOSQUE_IQAMA_DHUHR_OFFSET', 30),   'round' => (int) env('MOSQUE_IQAMA_DHUHR_ROUND', 0)],
+        'asr'     => ['offset' => (int) env('MOSQUE_IQAMA_ASR_OFFSET', 15),     'round' => (int) env('MOSQUE_IQAMA_ASR_ROUND', 0)],
+        'maghrib' => ['offset' => (int) env('MOSQUE_IQAMA_MAGHRIB_OFFSET', 5),  'round' => (int) env('MOSQUE_IQAMA_MAGHRIB_ROUND', 0)],
+        'isha'    => ['offset' => (int) env('MOSQUE_IQAMA_ISHA_OFFSET', 15),    'round' => (int) env('MOSQUE_IQAMA_ISHA_ROUND', 0)],
+        'jumuah'  => ['offset' => (int) env('MOSQUE_IQAMA_JUMUAH_OFFSET', 15),  'round' => (int) env('MOSQUE_IQAMA_JUMUAH_ROUND', 0)],
+        // Sunrise is not a prayer, so it never has a congregation time.
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Supported Languages (Locales)
     |--------------------------------------------------------------------------
     |

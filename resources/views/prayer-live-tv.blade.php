@@ -214,6 +214,192 @@
             inset: auto 0 0 0;
         }
 
+        /* ── Prayer table: name | azan | iqama ──────────────────────────────
+           One column track shared by the header and every row, so the numbers
+           line up under their labels. Nothing here changes the 1920x1080 stage,
+           the 6-row grid or any existing font size — the row keeps the height
+           it had and gains a third cell. */
+        .prayer-times-cols {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 9.6rem 9.6rem;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .prayer-times-head {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 9.6rem 9.6rem;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0 1.15rem 0.7rem;
+            margin-bottom: 0.15rem;
+            border-bottom: 1px solid rgba(6, 95, 70, 0.1);
+        }
+
+        .prayer-times-head__cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            color: rgba(4, 120, 87, 0.68);
+            /* Smaller and tighter than the page's other kickers on purpose:
+               these two labels have to sit inside the width of the numbers
+               they name, and a header that overruns its own column is worse
+               than a header a shade smaller. */
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .prayer-times-head__cell--time {
+            justify-content: center;
+        }
+
+        .prayer-times-head__icon {
+            width: 1.15rem;
+            height: 1.15rem;
+            flex: none;
+        }
+
+        .prayer-live-row.prayer-times-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 9.6rem 9.6rem;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .prayer-times-row__name {
+            display: flex;
+            align-items: center;
+            gap: 0.95rem;
+            min-width: 0;
+        }
+
+        .prayer-times-row__icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3.4rem;
+            height: 3.4rem;
+            flex: none;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(6, 95, 70, 0.1);
+            color: rgba(4, 120, 87, 0.85);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+        }
+
+        .prayer-times-row__glyph {
+            width: 1.85rem;
+            height: 1.85rem;
+        }
+
+        .prayer-times-row__text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .prayer-times-row__label {
+            font-size: 2.05rem;
+            font-weight: 600;
+            line-height: 1.1;
+            color: #0f172a;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .prayer-times-row__azan,
+        .prayer-times-row__iqama {
+            text-align: center;
+            font-size: 2.6rem;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* The azan carries the weight: it is the call, and the iqama is a
+           second time that must not compete with it at ten metres. */
+        .prayer-times-row__azan {
+            color: #047857;
+            font-weight: 700;
+        }
+
+        .prayer-times-row__iqama {
+            color: rgba(15, 23, 42, 0.72);
+            font-weight: 500;
+        }
+
+        /* ── The waqt we are inside right now ───────────────────────────────
+           Read across a room, so it is a filled row rather than a tint: the
+           point of this screen is answering "which prayer are we in" without
+           anybody working it out from the clock. */
+        .prayer-live-row.prayer-times-row.is-current {
+            border-color: rgba(4, 120, 87, 0.55);
+            background: linear-gradient(180deg, rgba(4, 120, 87, 0.97), rgba(4, 120, 87, 0.88));
+            box-shadow:
+                0 20px 46px rgba(4, 120, 87, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .prayer-times-row.is-current .prayer-times-row__label {
+            color: #ffffff;
+        }
+
+        .prayer-times-row.is-current .prayer-times-row__azan {
+            color: #ffffff;
+        }
+
+        .prayer-times-row.is-current .prayer-times-row__iqama {
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .prayer-times-row.is-current .prayer-times-row__icon {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.34);
+            color: #ffffff;
+        }
+
+        /* A quiet pulse says "now" without the row ever blinking out — this
+           screen is on a wall all day and a flashing element is unreadable. */
+        .prayer-times-row.is-current .prayer-times-row__now {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 0.3rem;
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+        }
+
+        .prayer-times-row__now {
+            display: none;
+        }
+
+        .prayer-times-row__now-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 999px;
+            background: currentColor;
+            animation: prayer-now-pulse 2.4s ease-in-out infinite;
+        }
+
+        @keyframes prayer-now-pulse {
+            0%, 100% { opacity: 0.35; }
+            50%      { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .prayer-times-row__now-dot {
+                animation: none;
+                opacity: 1;
+            }
+        }
+
         .prayer-live-floating-controls {
             position: fixed;
             inset: 1.25rem 1.25rem auto;
@@ -379,16 +565,58 @@
                         </div>
                     </section>
                     <section class="prayer-live-table-wrap">
-                        <div class="prayer-live-table">
+                        {{-- Column header. Three names for three numbers: without it
+                             the azan and the iqama are two times in a row with
+                             nothing saying which is which. --}}
+                        <div class="prayer-times-head" aria-hidden="true">
+                            <span class="prayer-times-head__cell">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="prayer-times-head__icon">
+                                    <path d="M4 21h16" />
+                                    <path d="M7 21V9.5L12 5l5 4.5V21" />
+                                    <path d="M12 5V2.6" />
+                                    <path d="M10.2 21v-4a1.8 1.8 0 0 1 3.6 0v4" />
+                                </svg>
+                                {{ __('ui.prayer.prayer_label') }}
+                            </span>
+                            <span class="prayer-times-head__cell prayer-times-head__cell--time">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="prayer-times-head__icon">
+                                    <path d="M4 9.5v5h3l4 3.5V6L7 9.5H4Z" />
+                                    <path d="M15.2 9.2a4 4 0 0 1 0 5.6" />
+                                    <path d="M17.9 6.5a7.8 7.8 0 0 1 0 11" />
+                                </svg>
+                                {{ __('ui.prayer.azan_time') }}
+                            </span>
+                            <span class="prayer-times-head__cell prayer-times-head__cell--time">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="prayer-times-head__icon">
+                                    <circle cx="12" cy="12" r="8.4" />
+                                    <path d="M12 7.4V12l3 1.8" />
+                                </svg>
+                                {{ __('ui.prayer.iqama_time') }}
+                            </span>
+                        </div>
+                        <div class="prayer-live-table" data-prayer-rows>
                             @forelse ($prayers as $prayer)
-                                <article class="prayer-live-row">
-                                    <div>
-                                        <p class="text-sm uppercase tracking-[0.35em] text-slate-400">
-                                            {{ __('ui.prayer.prayer_label') }}</p>
-                                        <p class="mt-2 text-3xl font-semibold">{{ $prayer['name'] }}</p>
+                                <article class="prayer-live-row prayer-times-row"
+                                    data-prayer-key="{{ $prayer['key'] }}"
+                                    data-prayer-time="{{ $prayer['time'] }}">
+                                    <div class="prayer-times-row__name">
+                                        <span class="prayer-times-row__icon" aria-hidden="true">
+                                            <x-prayer-icon :prayer="$prayer['key']" class="prayer-times-row__glyph" />
+                                        </span>
+                                        <span class="prayer-times-row__text">
+                                            <span class="prayer-times-row__label">{{ $prayer['name'] }}</span>
+                                            <span class="prayer-times-row__now">
+                                                <span class="prayer-times-row__now-dot"></span>{{ __('ui.prayer.now') }}
+                                            </span>
+                                        </span>
                                     </div>
-                                    <p class="prayer-digital text-5xl text-emerald-700">
+                                    <p class="prayer-digital prayer-times-row__azan">
                                         {{ \Illuminate\Support\Carbon::createFromFormat('H:i:s', $prayer['time'])->format('H:i') }}
+                                    </p>
+                                    <p class="prayer-digital prayer-times-row__iqama">
+                                        {{-- Sunrise is not prayed, so it has no congregation
+                                             and shows a dash rather than an invented time. --}}
+                                        {{ $prayer['iqama'] ?? '—' }}
                                     </p>
                                 </article>
                             @empty
@@ -434,6 +662,60 @@
             window.setTimeout(() => {
                 window.location.reload();
             }, 60 * 60 * 1000);
+        })();
+
+        // ── Which waqt are we in right now ───────────────────────────────────
+        // The current prayer is the last one whose azan has passed. Before
+        // Fajr that is yesterday's Isha, whose window genuinely runs through
+        // the night — so the list wraps rather than highlighting nothing.
+        //
+        // Computed in the browser on a tick, never baked into the HTML: this
+        // page is rendered once and left on a wall for hours, so a highlight
+        // decided at render time would be wrong within the hour.
+        (() => {
+            const rows = Array.from(document.querySelectorAll('[data-prayer-rows] .prayer-times-row'));
+
+            if (!rows.length) {
+                return;
+            }
+
+            const minutesOf = (row) => {
+                const parts = (row.dataset.prayerTime || '').split(':');
+
+                if (parts.length < 2) {
+                    return null;
+                }
+
+                return (parseInt(parts[0], 10) * 60) + parseInt(parts[1], 10);
+            };
+
+            const markCurrent = () => {
+                const now = new Date();
+                const nowMinutes = (now.getHours() * 60) + now.getMinutes();
+
+                let current = null;
+
+                rows.forEach((row) => {
+                    const at = minutesOf(row);
+
+                    if (at !== null && at <= nowMinutes) {
+                        current = row;
+                    }
+                });
+
+                // Nothing today has started yet, so we are still inside the
+                // last waqt of the night before.
+                if (!current) {
+                    current = rows[rows.length - 1];
+                }
+
+                rows.forEach((row) => {
+                    row.classList.toggle('is-current', row === current);
+                });
+            };
+
+            markCurrent();
+            window.setInterval(markCurrent, 15000);
         })();
 
         (() => {

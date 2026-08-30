@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Announcement;
 use App\Models\PrayerTiming;
+use App\Support\PrayerSchedule;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
@@ -60,44 +61,11 @@ $resolveNextTiming = static function (?PrayerTiming $timing): ?PrayerTiming {
         ->first();
 };
 
-$shouldShowJumuah = static function (?PrayerTiming $timing): bool {
-    return (bool) ($timing?->date?->isFriday() && filled($timing?->jumuah));
-};
+// The rows come from App\Support\PrayerSchedule so this standalone entry
+// point and the ordinary controller cannot drift — they already had.
+$shouldShowJumuah = static fn(?PrayerTiming $timing): bool => PrayerSchedule::showsJumuah($timing);
 
-$normalizePrayerTime = static function (?string $time): ?string {
-    if (! filled($time)) {
-        return null;
-    }
-
-    $time = trim($time);
-
-    if (preg_match('/^\d{2}:\d{2}$/', $time)) {
-        return $time . ':00';
-    }
-
-    return $time;
-};
-
-$mapPrayers = static function (?PrayerTiming $timing) use ($shouldShowJumuah, $normalizePrayerTime) {
-    if (! $timing) {
-        return collect();
-    }
-
-    $showJumuah = $shouldShowJumuah($timing);
-    $dhuhrLabel = $showJumuah ? __('ui.prayer.jumuah') : __('ui.prayer.dhuhr');
-    $dhuhrTime = $showJumuah
-        ? $normalizePrayerTime($timing->jumuah)
-        : $normalizePrayerTime($timing->dhuhr);
-
-    return collect([
-        ['name' => __('ui.prayer.fajr'), 'time' => $normalizePrayerTime($timing->fajr)],
-        ['name' => __('ui.prayer.sunrise'), 'time' => $normalizePrayerTime($timing->sunrise)],
-        ['name' => $dhuhrLabel, 'time' => $dhuhrTime],
-        ['name' => __('ui.prayer.asr'), 'time' => $normalizePrayerTime($timing->asr)],
-        ['name' => __('ui.prayer.maghrib'), 'time' => $normalizePrayerTime($timing->maghrib)],
-        ['name' => __('ui.prayer.isha'), 'time' => $normalizePrayerTime($timing->isha)],
-    ]);
-};
+$mapPrayers = static fn(?PrayerTiming $timing) => PrayerSchedule::rows($timing);
 
 try {
     $todayTiming = $resolveActiveTiming();

@@ -30,6 +30,37 @@
         <div><label class="form-label">Hijri Label Override</label><input class="form-input" name="hijri_label" value="{{ old('hijri_label', $timing->hijri_label) }}" placeholder="Optional custom text"></div>
         <div><label class="form-label">Jumuah</label><input class="form-input" type="time" name="jumuah" value="{{ old('jumuah', $timing->jumuah ? substr((string) $timing->jumuah, 0, 5) : '') }}"></div>
         <div><label class="form-label">Special Label</label><input class="form-input" name="special_label" value="{{ old('special_label', $timing->special_label) }}" placeholder="Eid, guest imam, event"></div>
+
+        {{-- Iqama times. Every one of these may be left blank, and blank is not
+             "missing" — it means this day follows the offsets in
+             config/mosque.php, so a change to those still reaches it. --}}
+        <div class="md:col-span-2">
+            <p class="section-kicker">Iqama</p>
+            <h2 class="section-title text-2xl">Congregation times</h2>
+            <p class="mt-2 text-sm text-slate-600">
+                Leave a field empty to follow the mosque default
+                ({{ collect(\App\Models\PrayerTiming::IQAMA_PRAYERS)
+                    ->map(fn ($p) => ucfirst($p) . ' +' . (int) config("mosque.iqama.$p.offset"))
+                    ->implode(', ') }} minutes after azan).
+                Fill one in only when this particular day differs.
+            </p>
+        </div>
+
+        @foreach (\App\Models\PrayerTiming::IQAMA_PRAYERS as $iqamaPrayer)
+            @php($autoIqama = \App\Models\PrayerTiming::deriveIqama($timing->{$iqamaPrayer} ?? null, $iqamaPrayer))
+            <div>
+                <label class="form-label">Iqama — {{ ucfirst($iqamaPrayer) }}</label>
+                <input class="form-input" type="time" name="iqama_{{ $iqamaPrayer }}"
+                    value="{{ old("iqama_$iqamaPrayer", $timing->explicitIqamaFor($iqamaPrayer)) }}">
+                <p class="mt-1 text-xs text-slate-500">
+                    @if ($autoIqama)
+                        Default: {{ $autoIqama }}
+                    @else
+                        Set the {{ ucfirst($iqamaPrayer) }} azan time first.
+                    @endif
+                </p>
+            </div>
+        @endforeach
         <div class="md:col-span-2"><label class="form-label">Notes</label><textarea class="form-input min-h-32" name="notes">{{ old('notes', $timing->notes) }}</textarea></div>
         <div class="md:col-span-2 flex gap-3"><button class="admin-button">{{ $timing->exists ? 'Save changes' : 'Create prayer timing' }}</button></div>
     </form>

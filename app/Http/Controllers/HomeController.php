@@ -9,6 +9,7 @@ use App\Models\Notice;
 use App\Models\Page;
 use App\Models\PrayerPosterTemplate;
 use App\Models\PrayerTiming;
+use App\Support\PrayerSchedule;
 use App\Support\PrayerPosterBuilder;
 use Illuminate\Support\Carbon;
 use Throwable;
@@ -101,23 +102,7 @@ class HomeController extends Controller
 
     protected function mapPrayers(?PrayerTiming $timing)
     {
-        if (! $timing) {
-            return collect();
-        }
-
-        $dhuhrLabel = $this->shouldShowJumuah($timing) ? __('ui.prayer.jumuah') : __('ui.prayer.dhuhr');
-        $dhuhrTime = $this->shouldShowJumuah($timing)
-            ? $this->normalizePrayerTime($timing->jumuah)
-            : $this->normalizePrayerTime($timing->dhuhr);
-
-        return collect([
-            ['name' => __('ui.prayer.fajr'), 'time' => $this->normalizePrayerTime($timing->fajr)],
-            ['name' => __('ui.prayer.sunrise'), 'time' => $this->normalizePrayerTime($timing->sunrise)],
-            ['name' => $dhuhrLabel, 'time' => $dhuhrTime],
-            ['name' => __('ui.prayer.asr'), 'time' => $this->normalizePrayerTime($timing->asr)],
-            ['name' => __('ui.prayer.maghrib'), 'time' => $this->normalizePrayerTime($timing->maghrib)],
-            ['name' => __('ui.prayer.isha'), 'time' => $this->normalizePrayerTime($timing->isha)],
-        ]);
+        return PrayerSchedule::rows($timing);
     }
 
     protected function shouldShowJumuah(?PrayerTiming $timing): bool

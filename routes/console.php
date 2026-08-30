@@ -12,11 +12,14 @@ Artisan::command('inspire', function () {
 // Every minute, because a reminder is only worth anything at its own minute.
 // Overlapping runs are refused: the claim in `push_deliveries` already stops a
 // double buzz, and a second dispatcher adds nothing but load.
-// Deliberately NOT ->runInBackground(): that shells out through proc_open,
-// which shared hosting routinely disables, and with a single per-minute task
-// it buys nothing. Running in-process works everywhere.
-Schedule::command('push:prayer-reminders')
+// Schedule::call rather than Schedule::command, and deliberately not
+// ->runInBackground(): both of those spawn a sub-process through proc_open,
+// which shared hosting routinely disables in php.ini. Calling the command
+// in-process needs nothing but the cron line itself, and with one task a
+// minute there is nothing a sub-process would have bought.
+Schedule::call(fn () => Artisan::call('push:prayer-reminders'))
     ->everyMinute()
+    ->name('push-prayer-reminders')
     ->withoutOverlapping(5);
 
 // Delivery claims are a dedupe ledger, not history.

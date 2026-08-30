@@ -16,9 +16,53 @@
         @endif
     </div>
 
+    @if (! $template->exists && ($copyableTemplates ?? collect())->isNotEmpty())
+        {{-- Starting from last month beats a blank form with thirty fields in it.
+             This is a GET, not part of the form below: choosing a source reloads
+             the page prefilled, so nothing half-typed is silently overwritten by
+             a later choice. --}}
+        <form method="GET" action="{{ route('admin.prayer-posters.create') }}"
+            class="mb-6 rounded-[1.8rem] border border-emerald-900/10 bg-emerald-50/40 p-6">
+            <p class="section-kicker">Start from an existing poster</p>
+            <h2 class="section-title text-2xl">Copy last month's setup</h2>
+            <p class="mt-2 text-sm text-slate-600">
+                Brings across the title, subtitle, location, footer, column choices and every colour.
+                <strong>Prayer times and the date range are not copied</strong> — the dates move on a month
+                and the times always come from the prayer timetable for whatever range you set.
+            </p>
+
+            <div class="mt-4 flex flex-wrap items-end gap-3">
+                <div class="min-w-[18rem] flex-1">
+                    <label class="form-label" for="copy_from">Copy from</label>
+                    <select id="copy_from" name="copy_from" class="form-input">
+                        <option value="">Start from scratch</option>
+                        @foreach ($copyableTemplates as $option)
+                            <option value="{{ $option->id }}" @selected(($copySource?->id ?? null) === $option->id)>
+                                {{ $option->name }}
+                                ({{ $option->start_date?->format('d M Y') }} – {{ $option->end_date?->format('d M Y') }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="submit" class="admin-button">Load settings</button>
+            </div>
+
+            @if ($copySource)
+                <p class="mt-4 rounded-2xl bg-white px-4 py-3 text-sm text-emerald-800">
+                    Copied from <strong>{{ $copySource->name }}</strong>. Check the dates below, then save.
+                </p>
+            @endif
+        </form>
+    @endif
+
     <form method="POST" action="{{ $template->exists ? route('admin.prayer-posters.update', $template) : route('admin.prayer-posters.store') }}" class="space-y-6">
         @csrf
         @if($template->exists) @method('PUT') @endif
+        @if (! $template->exists && ($copySource ?? null))
+            {{-- The per-text colours and day-label options have no fields on this
+                 form; this is how they survive the save. --}}
+            <input type="hidden" name="copy_from" value="{{ $copySource->id }}">
+        @endif
 
         <div class="admin-form-grid">
             <div>

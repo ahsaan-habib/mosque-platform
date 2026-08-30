@@ -61,7 +61,7 @@ class ProfileController extends Controller
     {
         $request->validate([
             'enabled'                  => ['nullable', 'boolean'],
-            'advance_minutes'          => ['nullable', 'integer', 'in:0,5,10,15,20,30'],
+            'advance_minutes'          => ['nullable', 'integer', \Illuminate\Validation\Rule::in((array) config('push.advance_choices'))],
             'prayers'                  => ['nullable', 'array'],
             'prayers.fajr'             => ['nullable', 'boolean'],
             'prayers.sunrise'          => ['nullable', 'boolean'],
@@ -73,7 +73,7 @@ class ProfileController extends Controller
 
         $prefs = [
             'enabled'         => $request->boolean('enabled'),
-            'advance_minutes' => (int) ($request->input('advance_minutes', 10)),
+            'advance_minutes' => $this->advanceMinutes($request->input('advance_minutes')),
             'prayers'         => [
                 'fajr'    => $request->boolean('prayers.fajr'),
                 'sunrise' => $request->boolean('prayers.sunrise'),
@@ -87,6 +87,20 @@ class ProfileController extends Controller
         $request->user()->update(['notification_preferences' => $prefs]);
 
         return response()->json(['ok' => true, 'prefs' => $prefs]);
+    }
+
+    /**
+     * The advance choices live in config/push.php so this screen, the toast and
+     * the dispatcher cannot disagree about what 15 or 30 minutes means.
+     */
+    protected function advanceMinutes(mixed $value): int
+    {
+        $choices = (array) config('push.advance_choices');
+        $value   = is_numeric($value) ? (int) $value : null;
+
+        return in_array($value, $choices, true)
+            ? $value
+            : (int) config('push.default_advance_minutes');
     }
 
     public function destroy(Request $request)

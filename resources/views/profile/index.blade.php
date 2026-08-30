@@ -176,6 +176,20 @@
                         for this site, then reload the page.
                     </div>
 
+                    {{-- A checkout that is not configured is a sentence, not a broken button. --}}
+                    <div id="notif-unconfigured-banner" hidden
+                        class="mb-5 rounded-2xl border border-slate-300/60 bg-slate-50 px-5 py-4 text-sm text-slate-700">
+                        Prayer reminders are not set up on this server yet. An administrator needs to generate a push key
+                        pair (<code class="rounded bg-slate-200 px-1.5 py-0.5 text-xs">php artisan push:vapid-keys --write</code>).
+                    </div>
+
+                    {{-- Push needs a secure context, exactly like the clipboard does. --}}
+                    <div id="notif-insecure-banner" hidden
+                        class="mb-5 rounded-2xl border border-slate-300/60 bg-slate-50 px-5 py-4 text-sm text-slate-700">
+                        Notifications need a secure connection. Open this site over <strong>https://</strong> to turn
+                        prayer reminders on.
+                    </div>
+
                     <div id="notif-settings" hidden class="space-y-5">
                         {{-- Master toggle --}}
                         <label
@@ -194,13 +208,14 @@
                             <div>
                                 <label class="form-label" for="notif-advance">Notify me before prayer by</label>
                                 <select id="notif-advance" class="form-input max-w-xs">
-                                    <option value="0">At prayer time</option>
-                                    <option value="5">5 minutes</option>
-                                    <option value="10" selected>10 minutes</option>
-                                    <option value="15">15 minutes</option>
-                                    <option value="20">20 minutes</option>
-                                    <option value="30">30 minutes</option>
+                                    @foreach ((array) config('push.advance_choices') as $minutes)
+                                        <option value="{{ $minutes }}" @selected($minutes === (int) config('push.default_advance_minutes'))>
+                                            {{ $minutes === 0 ? 'At prayer time' : $minutes . ' minutes' }}
+                                        </option>
+                                    @endforeach
                                 </select>
+                                <p class="mt-1.5 text-xs text-slate-500">Reminders are sent by the masjid server, so they
+                                    arrive even when this site is closed.</p>
                             </div>
 
                             {{-- Prayer toggles --}}
@@ -304,213 +319,205 @@
 
     <script>
         (function() {
-            // ── Notification preferences stored in localStorage (client-side) ─────────
-            const STORAGE_KEY = 'mosque-notif-prefs';
-            const ENDPOINT_KEY = 'mosque-notif-endpoint';
-
-            const panel = document.querySelector('[data-notification-panel]');
-            const enabledCheck = document.getElementById('notif-enabled');
-            const toggleTrack = document.getElementById('notif-toggle-track');
-            const toggleThumb = document.getElementById('notif-toggle-thumb');
-            const advanceSelect = document.getElementById('notif-advance');
-            const prayerChecks = [...document.querySelectorAll('.notif-prayer-check')];
-            const saveBtn = document.getElementById('notif-save-btn');
-            const saveMsg = document.getElementById('notif-save-msg');
-            const statusBadge = document.getElementById('notif-status-badge');
-            const blockedBanner = document.getElementById('notif-blocked-banner');
-            const settingsDiv = document.getElementById('notif-settings');
-            const unsupportedDiv = document.getElementById('notif-unsupported');
-            const notifDetail = document.getElementById('notif-detail');
-            const testWrap = document.getElementById('notif-test-wrap');
-            const testBtn = document.getElementById('notif-test-btn');
-
+            // The panel drives App\Push through window.MosquePush; it holds no
+            // scheduling of its own. A browser cannot decide when a prayer is —
+            // the masjid's timetable can, and it is on the server.
+            var panel = document.querySelector('[data-notification-panel]');
             if (!panel) return;
 
-            // ── Check browser support ─────────────────────────────────────────────────
-            if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-                settingsDiv.hidden = true;
-                unsupportedDiv.hidden = false;
-                statusBadge.textContent = 'Unsupported';
-                return;
-            }
+            var enabledCheck   = document.getElementById('notif-enabled');
+            var toggleTrack    = document.getElementById('notif-toggle-track');
+            var toggleThumb    = document.getElementById('notif-toggle-thumb');
+            var advanceSelect  = document.getElementById('notif-advance');
+            var prayerChecks   = [].slice.call(document.querySelectorAll('.notif-prayer-check'));
+            var saveBtn        = document.getElementById('notif-save-btn');
+            var saveMsg        = document.getElementById('notif-save-msg');
+            var statusBadge    = document.getElementById('notif-status-badge');
+            var blockedBanner  = document.getElementById('notif-blocked-banner');
+            var unconfigBanner = document.getElementById('notif-unconfigured-banner');
+            var insecureBanner = document.getElementById('notif-insecure-banner');
+            var settingsDiv    = document.getElementById('notif-settings');
+            var unsupportedDiv = document.getElementById('notif-unsupported');
+            var notifDetail    = document.getElementById('notif-detail');
+            var testWrap       = document.getElementById('notif-test-wrap');
+            var testBtn        = document.getElementById('notif-test-btn');
 
-            // ── Load saved prefs ──────────────────────────────────────────────────────
-            let prefs = {
-                enabled: false,
-                advance_minutes: 10,
-                prayers: {
-                    fajr: true,
-                    sunrise: false,
-                    dhuhr: true,
-                    asr: true,
-                    maghrib: true,
-                    isha: true
+            var state = null;
+            var busy  = false;
+
+            window.addEventListener('load', function () {
+                if (!window.MosquePush || !window.MosquePush.supported()) {
+                    settingsDiv.hidden = true;
+                    unsupportedDiv.hidden = false;
+                    setStatus('Unsupported', 'slate');
+                    return;
                 }
-            };
 
-            try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-                if (saved) prefs = Object.assign(prefs, saved);
-            } catch (e) {}
-
-            // ── Reflect permission state ──────────────────────────────────────────────
-            const permission = Notification.permission;
-
-            if (permission === 'denied') {
-                blockedBanner.hidden = false;
-                settingsDiv.hidden = false;
-                statusBadge.textContent = 'Blocked';
-                statusBadge.className =
-                    'inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-600';
-            } else {
-                settingsDiv.hidden = false;
-
-                if (permission === 'granted' && prefs.enabled) {
-                    setStatus('Active', 'emerald');
-                } else {
-                    setStatus('Off', 'slate');
-                }
-            }
-
-            // ── Populate UI ───────────────────────────────────────────────────────────
-            setToggle(prefs.enabled && permission === 'granted');
-            advanceSelect.value = String(prefs.advance_minutes);
-            prayerChecks.forEach(c => {
-                c.checked = prefs.prayers[c.dataset.prayer] !== false;
+                window.MosquePush.status().then(render).catch(function () {
+                    setStatus('Unavailable', 'slate');
+                });
             });
-            notifDetail.style.display = prefs.enabled && permission === 'granted' ? '' : 'none';
-            testWrap.hidden = !(prefs.enabled && permission === 'granted');
 
-            // ── Toggle event ─────────────────────────────────────────────────────────
-            enabledCheck.addEventListener('change', async () => {
-                if (enabledCheck.checked) {
-                    if (permission !== 'granted') {
-                        const result = await Notification.requestPermission();
+            function render(current) {
+                state = current;
 
-                        if (result !== 'granted') {
-                            enabledCheck.checked = false;
-                            setToggle(false);
-                            if (result === 'denied') {
-                                blockedBanner.hidden = false;
-                                setStatus('Blocked', 'rose');
-                            }
-                            return;
+                if (!state.secure) {
+                    insecureBanner.hidden = false;
+                    settingsDiv.hidden = true;
+                    setStatus('Unavailable', 'slate');
+                    return;
+                }
+
+                if (!state.configured) {
+                    unconfigBanner.hidden = false;
+                    settingsDiv.hidden = true;
+                    setStatus('Not set up', 'slate');
+                    return;
+                }
+
+                settingsDiv.hidden = false;
+                blockedBanner.hidden = state.permission !== 'denied';
+
+                // "On" means a live subscription, not a remembered intention:
+                // a permission revoked in browser settings must not leave this
+                // screen claiming reminders are arriving.
+                var on = state.subscribed && state.permission === 'granted';
+
+                setToggle(on);
+                setStatus(state.permission === 'denied' ? 'Blocked' : (on ? 'Active' : 'Off'),
+                          state.permission === 'denied' ? 'rose' : (on ? 'emerald' : 'slate'));
+
+                advanceSelect.value = String(state.prefs.advance_minutes);
+                prayerChecks.forEach(function (c) {
+                    c.checked = state.prefs.prayers[c.dataset.prayer] !== false;
+                });
+
+                notifDetail.style.display = on ? '' : 'none';
+                testWrap.hidden = !on;
+                saveBtn.disabled = true;
+            }
+
+            enabledCheck.addEventListener('change', function () {
+                if (busy) return;
+
+                var wantOn = enabledCheck.checked;
+                busy = true;
+                setStatus(wantOn ? 'Turning on…' : 'Turning off…', 'slate');
+
+                var action = wantOn
+                    ? window.MosquePush.enable(collect(true))
+                    : window.MosquePush.disable();
+
+                action.then(function (result) {
+                    busy = false;
+
+                    if (wantOn && !result.ok) {
+                        setToggle(false);
+                        notifDetail.style.display = 'none';
+                        testWrap.hidden = true;
+
+                        if (result.reason === 'denied') {
+                            blockedBanner.hidden = false;
+                            setStatus('Blocked', 'rose');
+                        } else if (result.reason === 'not_configured') {
+                            unconfigBanner.hidden = false;
+                            setStatus('Not set up', 'slate');
+                        } else {
+                            setStatus('Off', 'slate');
                         }
+
+                        return;
                     }
 
-                    setToggle(true);
-                    notifDetail.style.display = '';
-                    testWrap.hidden = false;
-                    setStatus('Active', 'emerald');
-                } else {
-                    setToggle(false);
-                    notifDetail.style.display = 'none';
-                    testWrap.hidden = true;
-                    setStatus('Off', 'slate');
-                }
-
-                saveBtn.disabled = false;
-            });
-
-            // ── Any setting change enables save btn ──────────────────────────────────
-            [advanceSelect, ...prayerChecks].forEach(el => {
-                el.addEventListener('change', () => {
-                    saveBtn.disabled = false;
+                    return window.MosquePush.status().then(render);
                 });
             });
 
-            // ── Save preferences ──────────────────────────────────────────────────────
-            saveBtn.addEventListener('click', async () => {
-                prefs.enabled = enabledCheck.checked;
-                prefs.advance_minutes = parseInt(advanceSelect.value, 10);
-                prefs.prayers = {};
-                prayerChecks.forEach(c => {
-                    prefs.prayers[c.dataset.prayer] = c.checked;
-                });
+            [advanceSelect].concat(prayerChecks).forEach(function (el) {
+                el.addEventListener('change', function () { saveBtn.disabled = false; });
+            });
 
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-                } catch (e) {}
+            saveBtn.addEventListener('click', function () {
+                saveBtn.disabled = true;
 
-                // Persist to server (best-effort)
-                try {
-                    await fetch('{{ route('profile.notifications') }}', {
+                var prefs = collect(enabledCheck.checked);
+
+                Promise.all([
+                    window.MosquePush.savePrefs(prefs),
+                    // Mirrored onto the account so the choice follows somebody
+                    // to their next browser; the subscription row is what the
+                    // dispatcher actually reads.
+                    fetch('{{ route('profile.notifications') }}', {
                         method: 'POST',
+                        credentials: 'same-origin',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                ?.content || '',
                             'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
                         },
-                        body: JSON.stringify({
-                            enabled: prefs.enabled,
-                            advance_minutes: prefs.advance_minutes,
-                            prayers: prefs.prayers,
-                        }),
-                    });
-                } catch (e) {}
+                        body: JSON.stringify(prefs),
+                    }).catch(function () {}),
+                ]).then(function (results) {
+                    var saved = results[0];
 
-                // Schedule next-day notifications via SW
-                scheduleNotifications(prefs);
+                    if (saved && saved.ok === false && saved.reason === 'not_configured') {
+                        unconfigBanner.hidden = false;
+                        return;
+                    }
 
-                saveBtn.disabled = true;
-                saveMsg.style.opacity = '1';
-                setTimeout(() => {
-                    saveMsg.style.opacity = '0';
-                }, 2500);
-            });
+                    saveMsg.style.opacity = '1';
+                    setTimeout(function () { saveMsg.style.opacity = '0'; }, 2500);
 
-            // ── Test notification ─────────────────────────────────────────────────────
-            testBtn?.addEventListener('click', () => {
-                if (Notification.permission !== 'granted') return;
-                navigator.serviceWorker.ready.then(reg => {
-                    reg.showNotification('🕌 Prayer Time Reminder', {
-                        body: 'Test notification — Asr prayer begins in 10 minutes.',
-                        icon: '/branding/mosque-logo.png',
-                        badge: '/branding/mosque-logo.png',
-                        tag: 'prayer-test',
-                        data: {
-                            url: window.location.origin
-                        },
-                    });
+                    return window.MosquePush.status().then(render);
                 });
             });
 
-            // ── Helpers ───────────────────────────────────────────────────────────────
+            // A real push through the push service, so this proves the whole
+            // path rather than proving only that the tab is open.
+            testBtn?.addEventListener('click', function () {
+                var original = testBtn.textContent;
+                testBtn.textContent = 'Sending…';
+                testBtn.disabled = true;
+
+                window.MosquePush.test().then(function (result) {
+                    testBtn.disabled = false;
+                    testBtn.textContent = result && result.ok
+                        ? 'Sent — check your notifications'
+                        : 'Could not send a test notification';
+
+                    setTimeout(function () { testBtn.textContent = original; }, 4000);
+                });
+            });
+
+            function collect(enabled) {
+                var prayers = {};
+                prayerChecks.forEach(function (c) { prayers[c.dataset.prayer] = c.checked; });
+
+                return {
+                    enabled: enabled,
+                    advance_minutes: parseInt(advanceSelect.value, 10),
+                    prayers: prayers,
+                };
+            }
+
             function setToggle(on) {
                 enabledCheck.checked = on;
-                if (on) {
-                    toggleTrack.classList.remove('bg-slate-200');
-                    toggleTrack.classList.add('bg-emerald-500');
-                    toggleThumb.classList.remove('translate-x-1');
-                    toggleThumb.classList.add('translate-x-6');
-                } else {
-                    toggleTrack.classList.add('bg-slate-200');
-                    toggleTrack.classList.remove('bg-emerald-500');
-                    toggleThumb.classList.add('translate-x-1');
-                    toggleThumb.classList.remove('translate-x-6');
-                }
+                toggleTrack.classList.toggle('bg-emerald-500', on);
+                toggleTrack.classList.toggle('bg-slate-200', !on);
+                toggleThumb.classList.toggle('translate-x-6', on);
+                toggleThumb.classList.toggle('translate-x-1', !on);
             }
 
             function setStatus(label, color) {
-                const colorMap = {
+                var colorMap = {
                     emerald: 'bg-emerald-100 text-emerald-700',
                     slate: 'bg-slate-100 text-slate-500',
                     rose: 'bg-rose-100 text-rose-600',
                 };
+
                 statusBadge.textContent = label;
                 statusBadge.className =
-                    `inline-block rounded-full px-3 py-1 text-xs font-semibold ${colorMap[color] || colorMap.slate}`;
-            }
-
-            // ── Schedule notifications via SW ─────────────────────────────────────────
-            async function scheduleNotifications(prefs) {
-                if (!prefs.enabled || Notification.permission !== 'granted') return;
-                const reg = await navigator.serviceWorker.ready;
-                reg.active?.postMessage({
-                    type: 'SCHEDULE_PRAYERS',
-                    prefs
-                });
+                    'inline-block rounded-full px-3 py-1 text-xs font-semibold ' + (colorMap[color] || colorMap.slate);
             }
         })();
     </script>

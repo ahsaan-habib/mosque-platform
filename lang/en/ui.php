@@ -49,6 +49,11 @@ return [
         'latest_announcement' => 'Latest announcement',
         'at' => 'at',
     ],
+    'push' => [
+        'title'  => '🕌 :mosque',
+        'before' => ':prayer begins in :minutes minutes — :time',
+        'now'    => 'It is time for :prayer — :time',
+    ],
     'prayer' => [
         'title' => 'Prayer Times',
         'schedule' => 'Prayer Schedule',

@@ -49,6 +49,11 @@ return [
         'latest_announcement' => 'Uusin tiedote',
         'at' => 'klo',
     ],
+    'push' => [
+        'title'  => '🕌 :mosque',
+        'before' => ':prayer alkaa :minutes minuutin kuluttua — :time',
+        'now'    => ':prayer-rukouksen aika — :time',
+    ],
     'prayer' => [
         'title' => 'Rukousajat',
         'schedule' => 'Rukousaikataulu',

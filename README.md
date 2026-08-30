@@ -252,6 +252,29 @@ See [docs/PRAYER_TIMES.md](docs/PRAYER_TIMES.md) for the full reference.
 
 ---
 
+## Prayer Time Notifications
+
+Readers can be reminded 15 or 30 minutes (or 0/5/10/20/45/60) before each
+prayer, on a phone or laptop, whether or not the site is open. Delivery is
+**Web Push**, timed on the server — so it needs two things set up:
+
+```bash
+php artisan push:vapid-keys --write   # generate the VAPID key pair
+php artisan config:clear
+```
+
+```cron
+* * * * * cd /path/to/mosque-platform && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Push also needs **HTTPS** — the browser APIs do not exist on a plain `http://`
+LAN address. Where any of this is missing the settings panel says so plainly
+instead of drawing a switch that cannot work.
+
+See [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md) for the full guide.
+
+---
+
 ## Routes
 
 ### Public
@@ -325,6 +348,7 @@ docs/
   DOCKER.md                  Docker deployment guide
   LOCALIZATION.md            Adding languages
   PRAYER_TIMES.md            Prayer time management
+  NOTIFICATIONS.md           Web Push prayer reminders
   CUSTOMIZATION.md           Branding and content customization
 lang/
   en/ui.php                  English translations

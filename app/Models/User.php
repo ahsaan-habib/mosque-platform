@@ -73,7 +73,7 @@ class User extends Authenticatable
     {
         return [
             'enabled'         => false,
-            'advance_minutes' => 10,
+            'advance_minutes' => (int) config('push.default_advance_minutes', 15),
             'prayers'         => [
                 'fajr'    => true,
                 'sunrise' => false,

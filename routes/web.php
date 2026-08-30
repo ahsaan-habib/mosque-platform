@@ -70,9 +70,15 @@ Route::post('/feedback', [FeedbackController::class, 'store'])->name('feedback.s
 Route::get('/feedback/thanks', [FeedbackController::class, 'thanks'])->name('feedback.thanks');
 
 // ── Push notifications API ────────────────────────────────────────────────────
+Route::get('/api/notifications/config', [NotificationController::class, 'config'])->name('notifications.config');
 Route::post('/api/notifications/subscribe', [NotificationController::class, 'subscribe'])->name('notifications.subscribe');
 Route::post('/api/notifications/unsubscribe', [NotificationController::class, 'unsubscribe'])->name('notifications.unsubscribe');
 Route::post('/api/notifications/filters', [NotificationController::class, 'updateFilters'])->name('notifications.filters');
+// A real push through the push service, so the whole path can be proved rather
+// than a local notification proving only that the tab is open.
+Route::post('/api/notifications/test', [NotificationController::class, 'test'])
+    ->middleware('throttle:6,1')
+    ->name('notifications.test');
 
 // ── Public user auth ──────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
@@ -128,6 +134,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('prayer-timings-bulk-hijri-update', [AdminPrayerTimingController::class, 'bulkHijriUpdate'])->name('prayer-timings.bulk-hijri-update');
         Route::put('prayer-timings-month-update', [AdminPrayerTimingController::class, 'updateMonth'])->name('prayer-timings.month-update');
         Route::resource('prayer-timings', AdminPrayerTimingController::class);
+        // Before the resource routes, or 'duplicate' is swallowed as a poster id.
+        Route::post('prayer-posters/{prayer_poster}/duplicate', [AdminPrayerPosterTemplateController::class, 'duplicate'])->name('prayer-posters.duplicate');
         Route::resource('prayer-posters', AdminPrayerPosterTemplateController::class)->parameters(['prayer-posters' => 'prayer_poster'])->except('show');
         Route::put('prayer-posters/{prayer_poster}/preview-update', [AdminPrayerPosterTemplateController::class, 'updatePreview'])->name('prayer-posters.preview-update');
         Route::patch('prayer-posters/{prayer_poster}/inline-publish', [AdminPrayerPosterTemplateController::class, 'inlinePublish'])->name('prayer-posters.inline-publish');

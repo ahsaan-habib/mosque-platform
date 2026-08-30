@@ -18,35 +18,75 @@ class PrayerPosterTemplateController extends Controller
         return view('admin.prayer-posters.index', compact('templates'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
+        $source = $this->copySource($request->query('copy_from'));
+
         return view('admin.prayer-posters.form', [
-            'template' => new PrayerPosterTemplate([
-                'start_date' => now()->startOfMonth(),
-                'end_date' => now()->endOfMonth(),
-                'header_background_color' => '#234034',
-                'header_text_color' => '#f8fafc',
-                'body_text_color' => '#1f2937',
-                'accent_text_color' => '#b45309',
-                'border_color' => '#cbd5d1',
-                'is_published' => false,
-                'text_colors' => [
-                    'title' => '#1f2937',
-                    'subtitle' => '#475569',
-                    'location_text' => '#334155',
-                    'date_text' => '#b45309',
-                    'footer_text' => '#334155',
-                ],
-                'display_options' => PrayerPosterBuilder::defaultDisplayOptions(),
-                'columns' => PrayerPosterBuilder::defaultColumns(),
-            ]),
+            'template' => $source ? $source->copyForNextPeriod() : $this->blankTemplate(),
             'availableColumns' => PrayerPosterBuilder::availableColumns(),
+            // Every other template, newest first, so next month can start from
+            // last month rather than from an empty form with thirty fields.
+            'copyableTemplates' => PrayerPosterTemplate::query()
+                ->orderByDesc('start_date')
+                ->get(['id', 'name', 'start_date', 'end_date']),
+            'copySource' => $source,
+        ]);
+    }
+
+    /**
+     * Create next month's poster from this one in a single press and open it,
+     * for the common case where nothing but the dates needs to change.
+     */
+    public function duplicate(PrayerPosterTemplate $prayer_poster)
+    {
+        $copy = $prayer_poster->copyForNextPeriod();
+        $copy->save();
+
+        return redirect()
+            ->route('admin.prayer-posters.preview', $copy)
+            ->with('status', 'Copied "'.$prayer_poster->name.'". The wording, columns and colours came across — check the dates.');
+    }
+
+    protected function copySource(mixed $id): ?PrayerPosterTemplate
+    {
+        return filled($id)
+            ? PrayerPosterTemplate::query()->find($id)
+            : null;
+    }
+
+    protected function blankTemplate(): PrayerPosterTemplate
+    {
+        return new PrayerPosterTemplate([
+            'start_date' => now()->startOfMonth(),
+            'end_date' => now()->endOfMonth(),
+            'header_background_color' => '#234034',
+            'header_text_color' => '#f8fafc',
+            'body_text_color' => '#1f2937',
+            'accent_text_color' => '#b45309',
+            'border_color' => '#cbd5d1',
+            'is_published' => false,
+            'text_colors' => [
+                'title' => '#1f2937',
+                'subtitle' => '#475569',
+                'location_text' => '#334155',
+                'date_text' => '#b45309',
+                'footer_text' => '#334155',
+            ],
+            'display_options' => PrayerPosterBuilder::defaultDisplayOptions(),
+            'columns' => PrayerPosterBuilder::defaultColumns(),
         ]);
     }
 
     public function store(Request $request)
     {
-        $template = PrayerPosterTemplate::query()->create($this->validatedData($request));
+        // The create form draws the five headline colours and the columns, but
+        // not the per-text colours or the day-label options — so a copy carries
+        // its source through the POST and those come from the source rather
+        // than silently resetting to defaults on save.
+        $template = PrayerPosterTemplate::query()->create(
+            $this->validatedData($request, $this->copySource($request->input('copy_from')))
+        );
 
         return redirect()->route('admin.prayer-posters.preview', $template)->with('status', 'Prayer poster template created.');
     }
@@ -350,7 +390,7 @@ class PrayerPosterTemplateController extends Controller
         return $sanitized;
     }
 
-    protected function validatedData(Request $request): array
+    protected function validatedData(Request $request, ?PrayerPosterTemplate $inheritFrom = null): array
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -393,18 +433,33 @@ class PrayerPosterTemplateController extends Controller
             })->values()->all()
         );
 
-        $validated['text_colors'] = array_merge([
-            'title' => $validated['body_text_color'],
-            'subtitle' => $validated['body_text_color'],
-            'location_text' => $validated['body_text_color'],
-            'date_text' => $validated['accent_text_color'],
-            'footer_text' => $validated['body_text_color'],
-        ], $validated['text_colors'] ?? []);
+        // Three layers, weakest first: the defaults, then anything inherited
+        // from the poster this one was copied from, then whatever the form
+        // actually posted.
+        $validated['text_colors'] = array_merge(
+            [
+                'title' => $validated['body_text_color'],
+                'subtitle' => $validated['body_text_color'],
+                'location_text' => $validated['body_text_color'],
+                'date_text' => $validated['accent_text_color'],
+                'footer_text' => $validated['body_text_color'],
+            ],
+            $inheritFrom?->text_colors ?? [],
+            $validated['text_colors'] ?? []
+        );
 
         $validated['display_options'] = array_merge(
             PrayerPosterBuilder::defaultDisplayOptions(),
+            $inheritFrom?->display_options ?? [],
             $validated['display_options'] ?? []
         );
+
+        // A month name printed over another month's rows is the copy being
+        // wrong where nobody proofreads, so it never comes across.
+        if ($inheritFrom) {
+            $validated['display_options']['day_label_month_primary'] = '';
+            $validated['display_options']['day_label_month_secondary'] = '';
+        }
 
         $validated['is_published'] = $request->boolean('is_published');
 

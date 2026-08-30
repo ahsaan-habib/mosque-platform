@@ -49,6 +49,11 @@ return [
         'latest_announcement'  => 'أحدث إعلان',
         'at'                   => 'في',
     ],
+    'push' => [
+        'title'  => '🕌 :mosque',
+        'before' => ':prayer بعد :minutes دقيقة — :time',
+        'now'    => 'حان وقت :prayer — :time',
+    ],
     'prayer' => [
         'title'              => 'أوقات الصلاة',
         'schedule'           => 'جدول الصلوات',

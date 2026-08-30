@@ -10,6 +10,7 @@
         "php": "^8.2",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
+        "minishlink/web-push": "^11.0",
         "phpoffice/phpspreadsheet": "^5.5"
     },
     "require-dev": {

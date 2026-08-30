@@ -46,12 +46,26 @@
                         <td class="text-right">
                             <div class="flex flex-wrap justify-end gap-3">
                                 <a href="{{ route('admin.prayer-posters.preview', $template) }}" class="admin-inline-link">Open Canvas</a>
+                                {{-- Next month in one press: the wording, columns and
+                                     colours come across, the dates move on a month. --}}
+                                <form method="POST" action="{{ route('admin.prayer-posters.duplicate', $template) }}">
+                                    @csrf
+                                    <button type="submit" class="admin-inline-link"
+                                        title="Create the next month's poster from this one — same title, columns and colours, no times">
+                                        Copy to next month
+                                    </button>
+                                </form>
+                                <a href="{{ route('admin.prayer-posters.create', ['copy_from' => $template->id]) }}"
+                                    class="admin-inline-link"
+                                    title="Start a new poster from this one and edit it before saving">
+                                    Copy &amp; edit
+                                </a>
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center text-slate-500">No poster templates yet. Create one to export Ramadan or monthly prayer posters.</td>
+                        <td colspan="5" class="text-center text-slate-500">No poster templates yet. Create one to export Ramadan or monthly prayer posters — after the first, each month can be copied from the one before it.</td>
                     </tr>
                 @endforelse
             </tbody>

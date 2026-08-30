@@ -242,65 +242,31 @@
         </footer>
     </div>
 
-    {{-- Service Worker + Notification Bell ──────────────────────────────────── --}}
+    {{-- Push notifications ─────────────────────────────────────────────────── --}}
+    <script src="{{ asset('js/push.js') }}?v={{ @filemtime(public_path('js/push.js')) ?: '2' }}" defer></script>
     <script>
-        (function() {
-            // Register Service Worker
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js', {
-                    scope: '/'
-                }).catch(() => {});
+        window.addEventListener('load', function () {
+            if (!window.MosquePush) return;
+
+            // Register the worker on every page: it is what receives a push,
+            // and a reader who enabled reminders on their phone last week has
+            // no reason to visit the settings screen again.
+            if ('serviceWorker' in navigator && window.isSecureContext) {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
             }
 
-            // Notification bell indicator
-            const bellDot = document.getElementById('notif-bell-dot');
+            var bellDot = document.getElementById('notif-bell-dot');
+            if (!bellDot) return;
 
-            try {
-                const prefs = JSON.parse(localStorage.getItem('mosque-notif-prefs') || 'null');
-                if (prefs && prefs.enabled && Notification.permission === 'granted' && bellDot) {
+            // The dot means "reminders are actually reaching this browser",
+            // which is a subscription — not a flag in localStorage that
+            // survived the permission being revoked.
+            window.MosquePush.status().then(function (state) {
+                if (state.subscribed && state.permission === 'granted') {
                     bellDot.classList.remove('hidden');
                 }
-            } catch (e) {}
-
-            // Auto-schedule today's prayers from page data (if available)
-            const prayerWidget = document.querySelector('[data-prayer-widget]');
-
-            if (prayerWidget && 'serviceWorker' in navigator) {
-                try {
-                    const prefs = JSON.parse(localStorage.getItem('mosque-notif-prefs') || 'null');
-
-                    if (prefs && prefs.enabled && Notification.permission === 'granted') {
-                        const prayers = JSON.parse(prayerWidget.dataset.prayers || '[]');
-                        const date = prayerWidget.dataset.prayerDate;
-
-                        // Map prayers to add a `key` field for matching against prefs
-                        const keyMap = {
-                            fajr: 'fajr',
-                            sunrise: 'sunrise',
-                            dhuhr: 'dhuhr',
-                            jumuah: 'dhuhr',
-                            asr: 'asr',
-                            maghrib: 'maghrib',
-                            isha: 'isha'
-                        };
-
-                        const namedPrayers = prayers.map(p => ({
-                            ...p,
-                            key: keyMap[p.name?.toLowerCase()] || p.name?.toLowerCase()
-                        }));
-
-                        navigator.serviceWorker.ready.then(reg => {
-                            reg.active?.postMessage({
-                                type: 'SCHEDULE_PRAYERS',
-                                prefs,
-                                prayers: namedPrayers,
-                                date,
-                            });
-                        });
-                    }
-                } catch (e) {}
-            }
-        })();
+            }).catch(function () {});
+        });
     </script>
 
     <x-cookie-notice />

@@ -35,6 +35,7 @@ use Illuminate\Http\Request;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/donate', [HomeController::class, 'donate'])->name('donate');
 Route::get('/live-prayer-times', [HomeController::class, 'livePrayer'])->name('prayer.live');
+Route::get('/live-board', [HomeController::class, 'livePrayerBoard'])->name('prayer.board');
 
 Route::post('/language', function (Request $request) {
     $supported = \App\Http\Middleware\SetLocale::supportedLocales();

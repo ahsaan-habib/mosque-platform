@@ -56,6 +56,29 @@ class HomeController extends Controller
 
     public function livePrayer()
     {
+        return view('prayer-live', $this->livePrayerData());
+    }
+
+    /**
+     * The same screen laid out for a wall display.
+     *
+     * `live/index.php` renders this view too, as a standalone entry point that
+     * skips the framework's routing. That file depends on the document root
+     * and the rewrite rules being set up, so it cannot be opened with
+     * `php artisan serve` — this route is how the board is looked at in
+     * development, and a fallback anywhere the rewrite is not in place.
+     */
+    public function livePrayerBoard()
+    {
+        return view('prayer-live-tv', $this->livePrayerData());
+    }
+
+    /**
+     * Everything both live screens draw. One builder, so the board and the
+     * responsive page cannot answer differently.
+     */
+    protected function livePrayerData(): array
+    {
         try {
             $todayTiming = $this->resolveActiveTiming();
             $nextTiming = $this->resolveNextTiming($todayTiming);
@@ -66,11 +89,14 @@ class HomeController extends Controller
             $latestAnnouncement = null;
         }
 
-        $prayers = $this->mapPrayers($todayTiming);
-        $nextPrayers = $this->mapPrayers($nextTiming);
-        $showJumuah = $this->shouldShowJumuah($todayTiming);
-
-        return view('prayer-live', compact('todayTiming', 'prayers', 'showJumuah', 'nextTiming', 'nextPrayers', 'latestAnnouncement'));
+        return [
+            'todayTiming' => $todayTiming,
+            'nextTiming' => $nextTiming,
+            'latestAnnouncement' => $latestAnnouncement,
+            'prayers' => $this->mapPrayers($todayTiming),
+            'nextPrayers' => $this->mapPrayers($nextTiming),
+            'showJumuah' => $this->shouldShowJumuah($todayTiming),
+        ];
     }
 
     public function showPage(Page $page)

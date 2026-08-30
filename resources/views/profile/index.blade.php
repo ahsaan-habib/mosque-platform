@@ -257,6 +257,15 @@
                         class="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm text-slate-600">
                         Your browser does not support push notifications. Try Chrome, Firefox, Edge, or Safari on iOS 16.4+.
                     </div>
+
+                    {{-- Not the same thing as an old browser, and it must not say
+                         so: this is our script failing to arrive, which is a
+                         deployment fault and needs an admin, not a new phone. --}}
+                    <div id="notif-script-missing" hidden
+                        class="rounded-2xl border border-amber-300/50 bg-amber-50 px-5 py-4 text-sm text-amber-800">
+                        Prayer reminders could not load on this page. This is a problem with the site, not with your
+                        browser — please let the masjid know.
+                    </div>
                 </section>
 
                 {{-- Password ------------------------------------------------------ --}}
@@ -338,6 +347,7 @@
             var insecureBanner = document.getElementById('notif-insecure-banner');
             var settingsDiv    = document.getElementById('notif-settings');
             var unsupportedDiv = document.getElementById('notif-unsupported');
+            var scriptMissingDiv = document.getElementById('notif-script-missing');
             var notifDetail    = document.getElementById('notif-detail');
             var testWrap       = document.getElementById('notif-test-wrap');
             var testBtn        = document.getElementById('notif-test-btn');
@@ -346,7 +356,28 @@
             var busy  = false;
 
             window.addEventListener('load', function () {
-                if (!window.MosquePush || !window.MosquePush.supported()) {
+                // Three different reasons the panel cannot be drawn, and each
+                // one sends the reader somewhere different. Telling all three
+                // "your browser is too old" is how a missing file gets read as
+                // a browser problem and goes unreported for weeks.
+                if (!window.MosquePush) {
+                    settingsDiv.hidden = true;
+                    scriptMissingDiv.hidden = false;
+                    setStatus('Unavailable', 'slate');
+                    return;
+                }
+
+                // Chrome removes serviceWorker entirely on a plain http:// page,
+                // so this has to be asked BEFORE support — otherwise an insecure
+                // context is reported as an unsupported browser.
+                if (!window.MosquePush.secureContext()) {
+                    settingsDiv.hidden = true;
+                    insecureBanner.hidden = false;
+                    setStatus('Unavailable', 'slate');
+                    return;
+                }
+
+                if (!window.MosquePush.supported()) {
                     settingsDiv.hidden = true;
                     unsupportedDiv.hidden = false;
                     setStatus('Unsupported', 'slate');

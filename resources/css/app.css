@@ -2109,6 +2109,242 @@
             inset 0 1px 0 rgba(255, 255, 255, 0.72);
     }
 
+    /* ── Current time ───────────────────────────────────────────────────────
+       The one card on the page that is true this second, so it is the one that
+       is lit. The face beside the digits is the part that reads from across a
+       room, where four digits do not. */
+    /* The selector has to out-specify
+       `.prayer-live-hero-panels > .prayer-live-card:first-child`, which lays
+       the first hero card out as a centred flex column — that rule is what was
+       stacking the face under the digits instead of setting it beside them. */
+    .prayer-live-hero-panels > .prayer-live-card.prayer-live-card-now,
+    .prayer-live-card.prayer-live-card-now {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: clamp(0.75rem, 3vw, 1.5rem);
+        justify-content: normal;
+        justify-items: start;
+        text-align: start;
+        border-color: rgba(4, 120, 87, 0.5);
+        background: linear-gradient(150deg, rgba(4, 120, 87, 0.97), rgba(6, 78, 59, 0.94));
+        box-shadow:
+            0 22px 50px rgba(4, 120, 87, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .prayer-now__text {
+        min-width: 0;
+    }
+
+    .prayer-now__label {
+        color: rgba(255, 255, 255, 0.72);
+        font-size: clamp(0.62rem, 2vw, 0.78rem);
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+    }
+
+    .prayer-live-card-now .prayer-live-clock {
+        color: #ffffff;
+        margin-top: 0.35rem;
+    }
+
+    .prayer-now__date {
+        margin-top: 0.4rem;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: clamp(0.78rem, 2.4vw, 0.95rem);
+        font-weight: 500;
+    }
+
+    .prayer-now__dial {
+        width: clamp(4.5rem, 17vw, 7rem);
+        height: clamp(4.5rem, 17vw, 7rem);
+        flex: none;
+    }
+
+    /* ── Analog face ───────────────────────────────────────────────────────
+       Sized in its own viewBox units, so one set of numbers holds at every
+       scale the card is drawn at. */
+    .pc-clock__face {
+        fill: rgba(255, 255, 255, 0.06);
+        stroke: rgba(255, 255, 255, 0.32);
+        stroke-width: 1.6;
+    }
+
+    .pc-clock__tick {
+        stroke: rgba(255, 255, 255, 0.34);
+        stroke-width: 1;
+        stroke-linecap: round;
+    }
+
+    .pc-clock__tick--hour {
+        stroke: rgba(255, 255, 255, 0.72);
+        stroke-width: 2.2;
+    }
+
+    .pc-clock__hand line {
+        stroke: #ffffff;
+        stroke-linecap: round;
+    }
+
+    .pc-clock__hand--hour line {
+        stroke-width: 4;
+    }
+
+    .pc-clock__hand--minute line {
+        stroke-width: 2.8;
+    }
+
+    /* The one moving part that is allowed a colour of its own: it is how you
+       tell at a glance that the clock is live rather than a picture of one. */
+    .pc-clock__hand--second line {
+        stroke: #6ee7b7;
+        stroke-width: 1.4;
+    }
+
+    .pc-clock__pin {
+        fill: #6ee7b7;
+    }
+
+    /* ── Prayer table: name | azan | iqama ──────────────────────────────────
+       Shared by both live screens. One column track for the header and every
+       row, so each number sits under the label that names it. Everything is
+       fluid: the responsive page is read on a phone in somebody's hand and on
+       a laptop, and the TV board overrides these under `.tv-scale`, where the
+       stage is a fixed 1920x1080 canvas rather than a viewport. */
+    .prayer-times-head,
+    .prayer-live-row.prayer-times-row {
+        display: grid;
+        /* Wide enough for the longest header word in any of the three
+           languages, since the label has to fit the column it names. */
+        grid-template-columns: minmax(0, 1fr) minmax(3.6rem, 7.8rem) minmax(3.6rem, 7.8rem);
+        align-items: center;
+        gap: clamp(0.4rem, 1.6vw, 0.75rem);
+    }
+
+    /* A banded header rather than three faint words: these three labels are
+       what tell somebody the second number is a congregation time and not a
+       repeat of the first, so they are drawn as a bar and not as a caption. */
+    .prayer-times-head {
+        padding: clamp(0.5rem, 1.8vw, 0.7rem) clamp(0.6rem, 2.4vw, 1.15rem);
+        margin-bottom: clamp(0.5rem, 1.6vw, 0.8rem);
+        border-radius: 1.15rem;
+        background: linear-gradient(180deg, rgba(4, 120, 87, 0.13), rgba(4, 120, 87, 0.07));
+        border: 1px solid rgba(4, 120, 87, 0.16);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .prayer-times-head__cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.42rem;
+        /* Full-strength emerald, not a tint of it. */
+        color: #065f46;
+        font-size: clamp(0.68rem, 2vw, 0.9rem);
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        line-height: 1.2;
+        text-transform: uppercase;
+        /* One line everywhere but the narrowest phones, where the media query
+           below turns these into a stacked icon-over-word instead. */
+        white-space: nowrap;
+    }
+
+    .prayer-times-head__icon {
+        color: rgba(4, 120, 87, 0.9);
+    }
+
+    .prayer-times-head__cell--time {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .prayer-times-head__icon {
+        width: 1.1rem;
+        height: 1.1rem;
+        flex: none;
+    }
+
+    .prayer-times-row__name {
+        display: flex;
+        align-items: center;
+        gap: clamp(0.5rem, 2.2vw, 0.95rem);
+        min-width: 0;
+    }
+
+    .prayer-times-row__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: clamp(2.25rem, 8vw, 3.1rem);
+        height: clamp(2.25rem, 8vw, 3.1rem);
+        flex: none;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(6, 95, 70, 0.1);
+        color: rgba(4, 120, 87, 0.85);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+    }
+
+    .prayer-times-row__glyph {
+        width: 55%;
+        height: 55%;
+    }
+
+    .prayer-times-row__label {
+        font-size: clamp(1.05rem, 4.2vw, 1.8rem);
+        font-weight: 600;
+        line-height: 1.1;
+        color: #0f172a;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .prayer-times-row__azan,
+    .prayer-times-row__iqama {
+        text-align: center;
+        font-size: clamp(1.15rem, 4.6vw, 2.15rem);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* The azan carries the weight: it is the call, and the iqama is a second
+       time that must not compete with it at a glance. */
+    .prayer-times-row__azan {
+        color: #047857;
+        font-weight: 700;
+    }
+
+    .prayer-times-row__iqama {
+        color: rgba(15, 23, 42, 0.72);
+        font-weight: 500;
+    }
+
+    /* Narrow phones: the header words are long in every language, so they wrap
+       under their icon instead of being clipped or shrunk into illegibility. */
+    @media (max-width: 480px) {
+        .prayer-times-head,
+        .prayer-live-row.prayer-times-row {
+            grid-template-columns: minmax(0, 1fr) minmax(3.1rem, 4.6rem) minmax(3.1rem, 4.6rem);
+        }
+
+        .prayer-times-head__cell {
+            flex-direction: column;
+            gap: 0.15rem;
+            text-align: center;
+            letter-spacing: 0.04em;
+            white-space: normal;
+        }
+
+        .prayer-times-head__cell:first-child {
+            flex-direction: row;
+            text-align: start;
+        }
+    }
+
     .prayer-live-marquee-wrap {
         position: fixed;
         inset: auto 0 0 0;
@@ -2261,6 +2497,10 @@
 
         .prayer-live-hero-panels > .prayer-live-card:first-child {
             justify-content: flex-start;
+        }
+
+        .prayer-live-hero-panels > .prayer-live-card.prayer-live-card-now {
+            justify-content: normal;
         }
 
         .prayer-live-card-featured [data-next-prayer-name] {

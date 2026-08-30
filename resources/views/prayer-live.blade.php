@@ -154,12 +154,17 @@
                 {{ $siteName }}</h1>
             <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-600">{{ __('ui.prayer.today_live_copy') }}</p>
             <div class="prayer-live-hero-panels mt-10 grid gap-5">
-                <div class="prayer-live-card">
-                    <p class="text-xs uppercase tracking-[0.35em] text-emerald-700/55">
-                        {{ __('ui.common.current_time') }}</p>
-                    <p class="prayer-live-clock" data-live-clock>--:--:--</p>
-                    <p class="mt-2 text-sm text-slate-500">
-                        {{ now()->timezone(config('app.timezone'))->format('l, d M Y') }}</p>
+                {{-- The current time is the one thing on this screen that is true right
+                     now, so it is the lit element — and it carries a real face beside the
+                     digits, which is what somebody glancing from across a room reads. --}}
+                <div class="prayer-live-card prayer-live-card-now">
+                    <div class="prayer-now__text">
+                        <p class="prayer-now__label">{{ __('ui.common.current_time') }}</p>
+                        <p class="prayer-live-clock" data-live-clock>--:--:--</p>
+                        <p class="prayer-now__date">
+                            {{ now()->timezone(config('app.timezone'))->format('l, d M Y') }}</p>
+                    </div>
+                    <x-analog-clock class="prayer-now__dial" />
                 </div>
                 <div class="prayer-live-card prayer-live-card-featured">
                     <div class="prayer-live-card-featured__countdown">
@@ -184,22 +189,7 @@
             </div>
         </section>
         <section class="prayer-live-table-wrap">
-            <div class="prayer-live-table">
-                @forelse ($prayers as $prayer)
-                    <article class="prayer-live-row">
-                        <div>
-                            <p class="text-sm uppercase tracking-[0.35em] text-slate-400">
-                                {{ __('ui.prayer.prayer_label') }}</p>
-                            <p class="mt-2 text-3xl font-semibold">{{ $prayer['name'] }}</p>
-                        </div>
-                        <p class="prayer-digital text-5xl text-emerald-700">
-                            {{ \Illuminate\Support\Carbon::createFromFormat('H:i:s', $prayer['time'])->format('H:i') }}
-                        </p>
-                    </article>
-                @empty
-                    <div class="prayer-live-card">{{ __('ui.prayer.today_soon') }}</div>
-                @endforelse
-            </div>
+            <x-prayer-times-table :prayers="$prayers" />
         </section>
     </main>
     @if ($latestAnnouncement)

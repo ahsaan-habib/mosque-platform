@@ -323,10 +323,40 @@ const updateLiveClock = () => {
     });
 };
 
+// The live screens reload themselves hourly and just after midnight. The TV
+// board schedules its own inline (its standalone entry point loads no bundle),
+// so this stands down there rather than reloading twice. The server is asked
+// before reloading: a reload onto a dropped connection leaves an error page
+// with no script on it, and the screen would never refresh again.
+if (prayerWidget && !window.prayerBoardReloadScheduled) {
+    const now = new Date();
+    const afterMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 1, 0);
+    let dueAt = now.getTime() + Math.min(60 * 60 * 1000, afterMidnight.getTime() - now.getTime());
+    let checking = false;
+
+    window.setInterval(() => {
+        if (checking || Date.now() < dueAt) {
+            return;
+        }
+
+        checking = true;
+
+        fetch(window.location.href, { cache: 'no-store', credentials: 'same-origin' })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                window.location.reload();
+            })
+            .catch(() => {
+                dueAt = Date.now() + 60 * 1000;
+                checking = false;
+            });
+    }, 15000);
+}
+
 if (prayerWidget) {
-    window.setTimeout(() => {
-        window.location.reload();
-    }, 60 * 60 * 1000);
 
     const prayerData = JSON.parse(prayerWidget.dataset.prayers || '[]');
     const date = prayerWidget.dataset.prayerDate;

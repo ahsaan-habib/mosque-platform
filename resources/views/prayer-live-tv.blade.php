@@ -501,10 +501,94 @@
             }, 120000);
         })();
 
+        // The board is left on a wall for days, so it reloads itself: hourly, and
+        // again just after midnight so the new day's timings arrive on time. A
+        // bare location.reload() that lands on a dropped connection leaves the
+        // browser's error page on screen, and that page runs no script — so the
+        // board never refreshes again until somebody walks up to it. Ask the
+        // server first and only reload when it answers; otherwise try again.
         (() => {
-            window.setTimeout(() => {
-                window.location.reload();
-            }, 60 * 60 * 1000);
+            window.prayerBoardReloadScheduled = true;
+
+            const HOUR = 60 * 60 * 1000;
+            const RETRY = 60 * 1000;
+            const now = new Date();
+            const afterMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 1, 0);
+            let dueAt = now.getTime() + Math.min(HOUR, afterMidnight.getTime() - now.getTime());
+            let checking = false;
+
+            // Polled against the wall clock rather than one long setTimeout: a
+            // TV that sleeps or throttles a background tab suspends timers, and
+            // a timeout that was due during the nap may never fire.
+            window.setInterval(() => {
+                if (checking || Date.now() < dueAt) {
+                    return;
+                }
+
+                checking = true;
+
+                fetch(window.location.href, { cache: 'no-store', credentials: 'same-origin' })
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+
+                        window.location.reload();
+                    })
+                    .catch(() => {
+                        dueAt = Date.now() + RETRY;
+                        checking = false;
+                    });
+            }, 15000);
+        })();
+
+        // Which waqt we are inside is decided in the browser, not at render: the
+        // page is left on a wall for hours, so a highlight decided on the server
+        // would be wrong within the hour.
+        (() => {
+            const rows = Array.from(document.querySelectorAll('[data-prayer-rows] .prayer-times-row'));
+
+            if (!rows.length) {
+                return;
+            }
+
+            const minutesOf = (row) => {
+                const parts = (row.dataset.prayerTime || '').split(':');
+
+                if (parts.length < 2) {
+                    return null;
+                }
+
+                return (parseInt(parts[0], 10) * 60) + parseInt(parts[1], 10);
+            };
+
+            const markCurrent = () => {
+                const now = new Date();
+                const nowMinutes = (now.getHours() * 60) + now.getMinutes();
+
+                let current = null;
+
+                rows.forEach((row) => {
+                    const at = minutesOf(row);
+
+                    if (at !== null && at <= nowMinutes) {
+                        current = row;
+                    }
+                });
+
+                // Nothing today has started yet, so we are still inside the
+                // last waqt of the night before.
+                if (!current) {
+                    current = rows[rows.length - 1];
+                }
+
+                rows.forEach((row) => {
+                    row.classList.toggle('is-current', row === current);
+                });
+            };
+
+            markCurrent();
+            window.setInterval(markCurrent, 15000);
         })();
 
         (() => {

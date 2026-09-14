@@ -128,6 +128,35 @@
                     @endforeach
                 </div>
 
+                {{-- Iqama for the whole range. A fixed time here is stored on every
+                     day in the range, so it wins over the minute offsets — that is
+                     how "Isha at 18:15 all winter" is set. Clearing puts the range
+                     back on the offsets. --}}
+                <div>
+                    <p class="mb-1 text-sm font-semibold text-slate-800">Iqama</p>
+                    <p class="mb-3 text-sm text-slate-600">
+                        Default is minutes after azan ({{ collect(\App\Models\PrayerTiming::IQAMA_PRAYERS)
+                            ->map(fn ($p) => ucfirst($p) . ' +' . (int) config("mosque.iqama.$p.offset"))
+                            ->implode(', ') }}).
+                        Set a fixed time to use it on every day in the range, for example Isha 18:15 from 1 November to 31 March.
+                        Days whose azan is later than the fixed time keep the default.
+                    </p>
+                    <div class="grid gap-4 md:grid-cols-2">
+                        @foreach (\App\Models\PrayerTiming::IQAMA_PRAYERS as $iqamaPrayer)
+                            <div class="rounded-2xl border border-slate-200 p-4 prayer-mini-card">
+                                <p class="mb-3 text-sm font-semibold text-slate-800">Iqama — {{ ucfirst($iqamaPrayer) }}</p>
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <div><label class="form-label prayer-label-with-tip">Fixed Time <span class="prayer-tip" title="The congregation time for every day in the range, regardless of the azan time.">?</span></label><input class="form-input" type="time" name="iqama_set[{{ $iqamaPrayer }}]"></div>
+                                    <label class="mt-7 inline-flex items-center gap-3 text-sm text-slate-700">
+                                        <input type="checkbox" name="iqama_clear[{{ $iqamaPrayer }}]" value="1">
+                                        Reset to default
+                                    </label>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
                 <label class="inline-flex items-center gap-3 text-sm text-slate-700">
                     <input type="checkbox" name="mark_as_manual_override" value="1" checked>
                     Mark updated rows as manual overrides

@@ -174,6 +174,10 @@ class PrayerTimingController extends Controller
             'jumuah' => ['nullable', 'date_format:H:i'],
             'notes' => ['nullable', 'string'],
             'mark_as_manual_override' => ['nullable', 'boolean'],
+            'iqama_set' => ['nullable', 'array'],
+            'iqama_set.*' => ['nullable', 'date_format:H:i'],
+            'iqama_clear' => ['nullable', 'array'],
+            'iqama_clear.*' => ['nullable', 'boolean'],
         ]);
 
         $query = PrayerTiming::query()
@@ -182,6 +186,7 @@ class PrayerTimingController extends Controller
 
         $timings = $query->get();
         $updated = 0;
+        $iqamaSkipped = 0;
 
         foreach ($timings as $timing) {
             $changes = [];
@@ -214,13 +219,56 @@ class PrayerTimingController extends Controller
 
             $this->syncFridayJumuahFromDhuhr($timing, $changes, $request->boolean('apply.jumuah'));
 
+            // The azan columns above can be changed in the same run, so the
+            // manual-override flag is decided before iqama is added: a fixed
+            // congregation time says nothing about whether the azan was edited.
+            $azanChanged = $changes !== [];
+
+            foreach (PrayerTiming::IQAMA_PRAYERS as $prayer) {
+                $column = 'iqama_'.$prayer;
+
+                if ($request->boolean("iqama_clear.$prayer")) {
+                    // Back under the offset rule, which is what null means.
+                    $changes[$column] = null;
+
+                    continue;
+                }
+
+                $fixed = data_get($validated, "iqama_set.$prayer");
+
+                if (! $fixed) {
+                    continue;
+                }
+
+                // A congregation cannot stand before its azan. A fixed winter
+                // Isha that the range runs past (into spring, when Isha is
+                // later) leaves those days on the default instead of showing
+                // an impossible time on the board.
+                if ($this->iqamaPrecedesAzan($fixed, $changes[$prayer] ?? $timing->{$prayer})) {
+                    $iqamaSkipped++;
+
+                    continue;
+                }
+
+                $changes[$column] = $fixed;
+            }
+
             if ($changes === []) {
                 continue;
             }
 
-            $changes['is_manual_override'] = $request->boolean('mark_as_manual_override', true);
+            if ($azanChanged) {
+                $changes['is_manual_override'] = $request->boolean('mark_as_manual_override', true);
+            }
+
             $timing->update($changes);
             $updated++;
+        }
+
+        $status = "Bulk update applied to {$updated} prayer timing rows.";
+
+        if ($iqamaSkipped > 0) {
+            $status .= " {$iqamaSkipped} iqama time(s) were not set because they fall before that day's azan; those days keep the default.";
         }
 
         return redirect()
@@ -228,7 +276,7 @@ class PrayerTimingController extends Controller
                 'year' => Carbon::parse($validated['start_date'])->year,
                 'month' => Carbon::parse($validated['start_date'])->month,
             ])
-            ->with('status', "Bulk update applied to {$updated} prayer timing rows.");
+            ->with('status', $status);
     }
 
     public function bulkHijriUpdate(Request $request)
@@ -685,6 +733,28 @@ class PrayerTimingController extends Controller
             '0', 'false', 'no', 'n', 'generated' => false,
             default => null,
         };
+    }
+
+    /**
+     * Whether a fixed iqama lands before the azan it follows. Within twelve
+     * hours only, so an Isha congregation at 00:15 after a 23:40 azan reads as
+     * after midnight rather than as nearly a day early.
+     */
+    protected function iqamaPrecedesAzan(string $iqama, ?string $azan): bool
+    {
+        if (blank($azan)) {
+            return true;
+        }
+
+        $toMinutes = static function (string $time): int {
+            [$hours, $minutes] = array_map('intval', explode(':', substr($time, 0, 5)));
+
+            return $hours * 60 + $minutes;
+        };
+
+        $gap = $toMinutes($azan) - $toMinutes($iqama);
+
+        return $gap > 0 && $gap < 720;
     }
 
     protected function prayerFields(): array

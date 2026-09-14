@@ -2327,6 +2327,78 @@
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
 
+    .prayer-times-row__text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    /* ── The waqt we are inside right now ───────────────────────────────────
+       Read across a room, so it is a filled row rather than a tint: the point
+       of the board is answering "which prayer are we in" without anybody
+       working it out from the clock. Only a screen whose script marks a row
+       `is-current` shows any of this. */
+    .prayer-live-row.prayer-times-row.is-current {
+        border-color: rgba(4, 120, 87, 0.55);
+        background: linear-gradient(180deg, rgba(4, 120, 87, 0.97), rgba(4, 120, 87, 0.88));
+        box-shadow:
+            0 20px 46px rgba(4, 120, 87, 0.28),
+            inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .prayer-times-row.is-current .prayer-times-row__label,
+    .prayer-times-row.is-current .prayer-times-row__azan {
+        color: #ffffff;
+    }
+
+    .prayer-times-row.is-current .prayer-times-row__iqama {
+        color: rgba(255, 255, 255, 0.88);
+    }
+
+    .prayer-times-row.is-current .prayer-times-row__icon {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(255, 255, 255, 0.34);
+        color: #ffffff;
+    }
+
+    .prayer-times-row__now {
+        display: none;
+    }
+
+    /* A quiet pulse says "now" without the row ever blinking out — the board is
+       on a wall all day and a flashing element is unreadable. */
+    .prayer-times-row.is-current .prayer-times-row__now {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 0.3rem;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+    }
+
+    .prayer-times-row__now-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 999px;
+        background: currentColor;
+        animation: prayer-now-pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes prayer-now-pulse {
+        0%, 100% { opacity: 0.35; }
+        50%      { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .prayer-times-row__now-dot {
+            animation: none;
+            opacity: 1;
+        }
+    }
+
     .prayer-times-head__cell {
         display: inline-flex;
         align-items: center;

@@ -29,10 +29,10 @@ class IqamaTimesTest extends TestCase
     {
         $timing = $this->timing();
 
-        // Fajr +20, Dhuhr +30, Asr +15, Maghrib +5, Isha +15.
+        // Fajr +20, Dhuhr +10, Asr +10, Maghrib +5, Isha +15.
         $this->assertSame('04:21', $timing->iqamaFor('fajr'));
-        $this->assertSame('13:33', $timing->iqamaFor('dhuhr'));
-        $this->assertSame('17:12', $timing->iqamaFor('asr'));
+        $this->assertSame('13:13', $timing->iqamaFor('dhuhr'));
+        $this->assertSame('17:07', $timing->iqamaFor('asr'));
         $this->assertSame('20:44', $timing->iqamaFor('maghrib'));
         $this->assertSame('22:24', $timing->iqamaFor('isha'));
     }
@@ -45,7 +45,7 @@ class IqamaTimesTest extends TestCase
         $this->assertTrue($timing->hasExplicitIqamaFor('fajr'));
 
         // The others keep following the rule.
-        $this->assertSame('13:33', $timing->iqamaFor('dhuhr'));
+        $this->assertSame('13:13', $timing->iqamaFor('dhuhr'));
         $this->assertFalse($timing->hasExplicitIqamaFor('dhuhr'));
     }
 
@@ -157,5 +157,44 @@ class IqamaTimesTest extends TestCase
         $this->assertNull($fresh->iqama_fajr);
         $this->assertFalse($fresh->hasExplicitIqamaFor('fajr'));
         $this->assertSame('04:21', $fresh->iqamaFor('fajr'));
+    }
+
+    public function test_a_fixed_isha_can_be_set_across_a_season_and_reset_again(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $december = $this->timing(['date' => '2026-12-10', 'isha' => '17:40:00']);
+        $january = $this->timing(['date' => '2027-01-10', 'isha' => '18:05:00']);
+        // Late March: Isha is already after 18:15, so a fixed 18:15 would be a
+        // congregation before its own azan.
+        $march = $this->timing(['date' => '2027-03-25', 'isha' => '20:10:00']);
+
+        $this->actingAs($admin)->post(route('admin.prayer-timings.bulk-update'), [
+            'start_date' => '2026-11-01',
+            'end_date' => '2027-03-31',
+            'update_mode' => 'shift',
+            'iqama_set' => ['isha' => '18:15'],
+        ])->assertRedirect()->assertSessionHas('status', fn ($status) => str_contains($status, '1 iqama time(s) were not set'));
+
+        $this->assertSame('18:15', $december->fresh()->iqamaFor('isha'));
+        $this->assertSame('18:15', $january->fresh()->iqamaFor('isha'));
+        $this->assertSame('20:25', $march->fresh()->iqamaFor('isha'));
+        $this->assertFalse($march->fresh()->hasExplicitIqamaFor('isha'));
+
+        // Setting a congregation time is not an edit to the azan.
+        $this->assertFalse((bool) $december->fresh()->is_manual_override);
+
+        // The other prayers keep following their offsets.
+        $this->assertSame('13:13', $december->fresh()->iqamaFor('dhuhr'));
+
+        $this->actingAs($admin)->post(route('admin.prayer-timings.bulk-update'), [
+            'start_date' => '2026-11-01',
+            'end_date' => '2027-03-31',
+            'update_mode' => 'shift',
+            'iqama_clear' => ['isha' => '1'],
+        ])->assertRedirect();
+
+        $this->assertNull($december->fresh()->iqama_isha);
+        $this->assertSame('17:55', $december->fresh()->iqamaFor('isha'));
     }
 }

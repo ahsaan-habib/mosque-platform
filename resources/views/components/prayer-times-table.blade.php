@@ -40,14 +40,21 @@
     </span>
 </div>
 
-<div class="prayer-live-table">
+<div class="prayer-live-table" data-prayer-rows>
     @forelse ($prayers as $prayer)
-        <article class="prayer-live-row prayer-times-row" data-prayer-key="{{ $prayer['key'] }}">
+        <article class="prayer-live-row prayer-times-row" data-prayer-key="{{ $prayer['key'] }}"
+            data-prayer-time="{{ $prayer['time'] }}">
             <div class="prayer-times-row__name">
                 <span class="prayer-times-row__icon" aria-hidden="true">
                     <x-prayer-icon :prayer="$prayer['key']" class="prayer-times-row__glyph" />
                 </span>
-                <span class="prayer-times-row__label">{{ $prayer['name'] }}</span>
+                <span class="prayer-times-row__text">
+                    <span class="prayer-times-row__label">{{ $prayer['name'] }}</span>
+                    {{-- Hidden until a screen's script marks the row current. --}}
+                    <span class="prayer-times-row__now">
+                        <span class="prayer-times-row__now-dot"></span>{{ __('ui.prayer.now') }}
+                    </span>
+                </span>
             </div>
             <p class="prayer-digital prayer-times-row__azan">
                 {{ \Illuminate\Support\Carbon::createFromFormat('H:i:s', $prayer['time'])->format('H:i') }}

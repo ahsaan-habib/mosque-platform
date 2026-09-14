@@ -112,9 +112,10 @@ return [
     | one of these can be typed in per day in the admin — this is only what is
     | shown when nobody has.
     |
-    | `offset` is minutes after the azan — the clean starting point is Fajr +20,
-    | Dhuhr +30, Asr +15, Maghrib +5, Isha +15, which is what ships here. Change
-    | them per mosque in .env, or override any single day in the admin.
+    | `offset` is minutes after the azan — Fajr +20, Dhuhr +10, Asr +10,
+    | Maghrib +5, Isha +15 is what ships here. Change them per mosque in .env,
+    | override any single day in the admin, or set a fixed time across a date
+    | range with the bulk tool (Isha at 18:15 all winter, say).
     |
     |   Fajr 04:01 → +20 → 04:21
     |   Maghrib 20:39 → +5 → 20:44
@@ -128,8 +129,8 @@ return [
 
     'iqama' => [
         'fajr'    => ['offset' => (int) env('MOSQUE_IQAMA_FAJR_OFFSET', 20),    'round' => (int) env('MOSQUE_IQAMA_FAJR_ROUND', 0)],
-        'dhuhr'   => ['offset' => (int) env('MOSQUE_IQAMA_DHUHR_OFFSET', 30),   'round' => (int) env('MOSQUE_IQAMA_DHUHR_ROUND', 0)],
-        'asr'     => ['offset' => (int) env('MOSQUE_IQAMA_ASR_OFFSET', 15),     'round' => (int) env('MOSQUE_IQAMA_ASR_ROUND', 0)],
+        'dhuhr'   => ['offset' => (int) env('MOSQUE_IQAMA_DHUHR_OFFSET', 10),   'round' => (int) env('MOSQUE_IQAMA_DHUHR_ROUND', 0)],
+        'asr'     => ['offset' => (int) env('MOSQUE_IQAMA_ASR_OFFSET', 10),     'round' => (int) env('MOSQUE_IQAMA_ASR_ROUND', 0)],
         'maghrib' => ['offset' => (int) env('MOSQUE_IQAMA_MAGHRIB_OFFSET', 5),  'round' => (int) env('MOSQUE_IQAMA_MAGHRIB_ROUND', 0)],
         'isha'    => ['offset' => (int) env('MOSQUE_IQAMA_ISHA_OFFSET', 15),    'round' => (int) env('MOSQUE_IQAMA_ISHA_ROUND', 0)],
         'jumuah'  => ['offset' => (int) env('MOSQUE_IQAMA_JUMUAH_OFFSET', 15),  'round' => (int) env('MOSQUE_IQAMA_JUMUAH_ROUND', 0)],

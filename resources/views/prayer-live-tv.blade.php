@@ -21,8 +21,101 @@
     <meta name="viewport"
         content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>{{ $siteName . ' | ' . __('ui.nav.prayer_times') }}</title>
+    {{-- The board is left on a wall for days, so it looks after itself. This
+         sits ahead of every stylesheet on purpose: a stylesheet that stalls
+         during a reload holds back every script below it, and the screen
+         would stay on its last frame with nothing left to notice.
+
+         It reloads hourly, and again just after midnight so the new day's
+         timings arrive on time. It also reloads when the page stops drawing
+         (the clock below proves a frame every second) and when timers were
+         suspended for minutes, as a TV's standby does — what is on screen
+         then may be hours old.
+
+         A bare location.reload() onto a dropped connection leaves the
+         browser's error page up, which runs no script and so never refreshes
+         again. The server is asked first, with a timeout: a request that
+         hangs would otherwise leave the board waiting on it for ever. Plain
+         ES5 and XHR, because a TV's browser is often years behind. --}}
+    <script>
+        (function () {
+            var HOUR = 60 * 60 * 1000;
+            var RETRY = 60 * 1000;
+            var STALLED = 90 * 1000;
+            var SLEPT = 2 * 60 * 1000;
+            var started = new Date();
+            var afterMidnight = new Date(started.getFullYear(), started.getMonth(), started.getDate() + 1, 0, 1, 0);
+            var dueAt = started.getTime() + Math.min(HOUR, afterMidnight.getTime() - started.getTime());
+            var lastPoll = started.getTime();
+            var checking = false;
+
+            window.prayerBoardReloadScheduled = true;
+            window.prayerBoardHeartbeat = started.getTime();
+
+            var reloadWhenReachable = function () {
+                var xhr = new XMLHttpRequest();
+                var settled = false;
+
+                var retryLater = function () {
+                    if (settled) {
+                        return;
+                    }
+
+                    settled = true;
+                    dueAt = Date.now() + RETRY;
+                    checking = false;
+                };
+
+                checking = true;
+                xhr.open('GET', window.location.href, true);
+                xhr.setRequestHeader('Cache-Control', 'no-cache');
+                xhr.timeout = 20000;
+                xhr.onload = function () {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        settled = true;
+                        window.location.reload();
+                        // Still here a minute later: the reload was dropped.
+                        window.setTimeout(function () {
+                            dueAt = Date.now();
+                            checking = false;
+                        }, 60000);
+                        return;
+                    }
+
+                    retryLater();
+                };
+                xhr.onerror = retryLater;
+                xhr.ontimeout = retryLater;
+                xhr.onabort = retryLater;
+                // Backstop for browsers that never fire ontimeout.
+                window.setTimeout(retryLater, 30000);
+                xhr.send();
+            };
+
+            window.setInterval(function () {
+                var now = Date.now();
+
+                if (now - lastPoll > SLEPT) {
+                    dueAt = now;
+                }
+
+                lastPoll = now;
+
+                if (!document.hidden && now - window.prayerBoardHeartbeat > STALLED) {
+                    dueAt = Math.min(dueAt, now);
+                }
+
+                if (!checking && now >= dueAt) {
+                    reloadWhenReachable();
+                }
+            }, 5000);
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=outfit:300,400,500,600,700|amiri:400,700" rel="stylesheet" />
+    {{-- Not render-blocking: the board falls back to system fonts rather than
+         waiting on a third party that is slow to answer. --}}
+    <link href="https://fonts.bunny.net/css?family=outfit:300,400,500,600,700|amiri:400,700" rel="stylesheet"
+        media="print" onload="this.media='all'" />
     @if (($standaloneLive ?? false) && filled($viteAssets['css'] ?? null))
         <link rel="preload" as="style" href="{{ $viteAssets['css'] }}">
         <link rel="stylesheet" href="{{ $viteAssets['css'] }}">
@@ -296,6 +389,30 @@
             inset: auto 0 0 0;
         }
 
+        /* A TV's browser has a fraction of a laptop's GPU and runs this for
+           days. Every decorative loop here (80px blurs drifting, sparks, the
+           floating card, its sheen, the pulsing countdown) was redrawn sixty
+           times a second, forever, inside a scaled 1920x1080 stage, and
+           the marquee re-blurred whatever scrolled under it every frame. That
+           is what wedged the screen. The board keeps the same look, standing
+           still; only the marquee, which carries the text, still moves. */
+        .tv-scale .prayer-live-lights,
+        .tv-scale .prayer-live-card-featured,
+        .tv-scale .prayer-live-card-featured::after,
+        .tv-scale .prayer-live-featured-countdown {
+            animation: none;
+        }
+
+        .tv-scale .prayer-live-spark {
+            display: none;
+        }
+
+        .tv-scale .prayer-live-marquee {
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
         .prayer-live-floating-controls {
             position: fixed;
             inset: 1.25rem 1.25rem auto;
@@ -501,47 +618,6 @@
             }, 120000);
         })();
 
-        // The board is left on a wall for days, so it reloads itself: hourly, and
-        // again just after midnight so the new day's timings arrive on time. A
-        // bare location.reload() that lands on a dropped connection leaves the
-        // browser's error page on screen, and that page runs no script — so the
-        // board never refreshes again until somebody walks up to it. Ask the
-        // server first and only reload when it answers; otherwise try again.
-        (() => {
-            window.prayerBoardReloadScheduled = true;
-
-            const HOUR = 60 * 60 * 1000;
-            const RETRY = 60 * 1000;
-            const now = new Date();
-            const afterMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 1, 0);
-            let dueAt = now.getTime() + Math.min(HOUR, afterMidnight.getTime() - now.getTime());
-            let checking = false;
-
-            // Polled against the wall clock rather than one long setTimeout: a
-            // TV that sleeps or throttles a background tab suspends timers, and
-            // a timeout that was due during the nap may never fire.
-            window.setInterval(() => {
-                if (checking || Date.now() < dueAt) {
-                    return;
-                }
-
-                checking = true;
-
-                fetch(window.location.href, { cache: 'no-store', credentials: 'same-origin' })
-                    .then((response) => {
-                        if (!response.ok) {
-                            throw new Error(`HTTP ${response.status}`);
-                        }
-
-                        window.location.reload();
-                    })
-                    .catch(() => {
-                        dueAt = Date.now() + RETRY;
-                        checking = false;
-                    });
-            }, 15000);
-        })();
-
         // Which waqt we are inside is decided in the browser, not at render: the
         // page is left on a wall for hours, so a highlight decided on the server
         // would be wrong within the hour.
@@ -603,6 +679,13 @@
 
                 liveClockElements.forEach((element) => {
                     element.textContent = `${hours}:${minutes}:${seconds}`;
+                });
+
+                // The watchdog in <head> reloads when this goes quiet. Sent from
+                // inside a frame, so it proves the screen is still being drawn
+                // and not only that the script is still running.
+                window.requestAnimationFrame(() => {
+                    window.prayerBoardHeartbeat = Date.now();
                 });
             };
 

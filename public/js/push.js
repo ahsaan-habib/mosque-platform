@@ -404,7 +404,8 @@
         } else if (/SamsungBrowser/.test(ua)) {
             steps = [
                 'Tap the menu (☰) → Settings → Sites and downloads → Site permissions → Notifications.',
-                'Find ' + site + ' and allow it.',
+                'Turn notifications on, and if ' + site + ' is listed as blocked, allow it.',
+                'Still blocked? Open the phone’s Settings → Apps → Samsung Internet → Notifications and allow them.',
                 'Come back here: reminders turn on by themselves.',
             ];
         } else if (/Firefox|FxiOS/.test(ua)) {
@@ -414,9 +415,15 @@
                 'Come back here and tap “I’ve allowed it”.',
             ];
         } else if (/Android/.test(ua)) {
+            // Chrome lists Permissions under the address-bar icon only when
+            // this one site is blocked. With no such row, notifications are
+            // off for the whole browser: in its settings, or in Android's
+            // settings for the browser app.
+            var app = /EdgA/.test(ua) ? 'Edge' : (/OPR/.test(ua) ? 'Opera' : 'Chrome');
             steps = [
-                'Tap the icon at the left of the address bar (next to ' + site + ').',
-                'Tap Permissions → Notifications and choose Allow.',
+                'Tap the icon at the left of the address bar. If it shows Permissions → Notifications, choose Allow.',
+                'No Permissions there? Tap ⋮ → Settings → Site settings → Notifications and switch them on. If ' + site + ' is under Blocked, tap it and choose Allow.',
+                'Still blocked? Open the phone’s Settings → Apps → ' + app + ' → Notifications and allow them.',
                 'Come back here: reminders turn on by themselves.',
             ];
         } else if (/Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) {

@@ -61,6 +61,7 @@ Route::get('/announcements', [AnnouncementController::class, 'index'])->name('an
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/ramadan', RamadanController::class)->name('ramadan');
+Route::get('/ramadan/poster.svg', [RamadanController::class, 'poster'])->name('ramadan.poster');
 Route::get('/pages/{page:slug}', [HomeController::class, 'showPage'])->name('pages.show');
 
 // ── Blog (public) ─────────────────────────────────────────────────────────────

@@ -23,7 +23,7 @@ class PrayerPosterTemplateController extends Controller
         $source = $this->copySource($request->query('copy_from'));
 
         return view('admin.prayer-posters.form', [
-            'template' => $source ? $source->copyForNextPeriod() : $this->blankTemplate(),
+            'template' => $source ? $source->copyForNextPeriod() : PrayerPosterBuilder::blankTemplate(),
             'availableColumns' => PrayerPosterBuilder::availableColumns(),
             // Every other template, newest first, so next month can start from
             // last month rather than from an empty form with thirty fields.
@@ -53,29 +53,6 @@ class PrayerPosterTemplateController extends Controller
         return filled($id)
             ? PrayerPosterTemplate::query()->find($id)
             : null;
-    }
-
-    protected function blankTemplate(): PrayerPosterTemplate
-    {
-        return new PrayerPosterTemplate([
-            'start_date' => now()->startOfMonth(),
-            'end_date' => now()->endOfMonth(),
-            'header_background_color' => '#234034',
-            'header_text_color' => '#f8fafc',
-            'body_text_color' => '#1f2937',
-            'accent_text_color' => '#b45309',
-            'border_color' => '#cbd5d1',
-            'is_published' => false,
-            'text_colors' => [
-                'title' => '#1f2937',
-                'subtitle' => '#475569',
-                'location_text' => '#334155',
-                'date_text' => '#b45309',
-                'footer_text' => '#334155',
-            ],
-            'display_options' => PrayerPosterBuilder::defaultDisplayOptions(),
-            'columns' => PrayerPosterBuilder::defaultColumns(),
-        ]);
     }
 
     public function store(Request $request)

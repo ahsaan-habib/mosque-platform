@@ -118,6 +118,45 @@
         </div>
     </section>
 
+    {{-- Poster download: the monthly poster's look, suhoor/iftar or all prayers ─ --}}
+    @if ($hasTimes)
+        <section class="hx-section site-container mx-auto px-6 pb-8 pt-16" id="poster">
+            <div class="hx-head">
+                <p class="section-kicker">{{ __('ui.ramadan.poster_kicker') }}</p>
+                <h2 class="section-title">{{ __('ui.ramadan.poster_heading') }}</h2>
+                <div class="hx-ornament" aria-hidden="true">{!! $starIcon !!}</div>
+                <p class="hx-rmd-lede">{{ __('ui.ramadan.poster_lede') }}</p>
+            </div>
+
+            <div class="hx-panel hx-rmd-poster" data-hx-reveal data-rmd-poster
+                data-src-fasting="{{ route('ramadan.poster') }}"
+                data-src-all="{{ route('ramadan.poster', ['prayers' => 'all']) }}"
+                data-name="ramadan-{{ $season['year'] }}">
+                <div class="hx-rmd-poster__controls">
+                    <fieldset class="hx-rmd-choice">
+                        <legend class="sr-only">{{ __('ui.ramadan.poster_heading') }}</legend>
+                        <label>
+                            <input type="radio" name="rmd-poster-prayers" value="fasting" checked>
+                            <span>{{ __('ui.ramadan.poster_fasting') }}</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="rmd-poster-prayers" value="all">
+                            <span>{{ __('ui.ramadan.poster_all') }}</span>
+                        </label>
+                    </fieldset>
+                    <div class="flex flex-wrap gap-3">
+                        <button type="button" class="hx-btn hx-btn--primary" data-rmd-download="png">{{ __('ui.ramadan.download_png') }}</button>
+                        <button type="button" class="hx-btn hx-btn--ghost" data-rmd-download="pdf">{{ __('ui.ramadan.download_pdf') }}</button>
+                    </div>
+                    <p class="hx-rmd-poster__status" data-rmd-status aria-live="polite"></p>
+                </div>
+                <div class="hx-rmd-poster__preview">
+                    <img src="{{ route('ramadan.poster') }}" alt="{{ __('ui.ramadan.poster_alt') }}" loading="lazy" data-rmd-preview>
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- What is Ramadan? ──────────────────────────────────────────────────── --}}
     <section class="hx-section site-container mx-auto px-6 pb-8 pt-24">
         <div class="hx-head">
@@ -164,6 +203,113 @@
         }
         tick();
         setInterval(tick, 30000);
+    })();
+
+    // The poster: preview the chosen version, then save it as PNG or PDF.
+    (function () {
+        var box = document.querySelector('[data-rmd-poster]');
+        if (!box) return;
+        var preview = box.querySelector('[data-rmd-preview]');
+        var status = box.querySelector('[data-rmd-status]');
+        var busy = false;
+
+        function choice() {
+            return box.querySelector('input[name="rmd-poster-prayers"]:checked').value;
+        }
+        function source() {
+            return choice() === 'all' ? box.dataset.srcAll : box.dataset.srcFasting;
+        }
+
+        box.querySelectorAll('input[name="rmd-poster-prayers"]').forEach(function (input) {
+            input.addEventListener('change', function () { preview.src = source(); });
+        });
+
+        // Draw the SVG at twice its size so print and phone screens stay sharp.
+        function render() {
+            return fetch(source(), { credentials: 'same-origin' })
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+                .then(function (svg) {
+                    var vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/) || [];
+                    var w = Math.round(+vb[1] || 1240), h = Math.round(+vb[2] || 1754), scale = 2;
+                    var url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+                    return new Promise(function (resolve, reject) {
+                        var img = new Image();
+                        img.onload = function () {
+                            var canvas = document.createElement('canvas');
+                            canvas.width = w * scale;
+                            canvas.height = h * scale;
+                            var ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            URL.revokeObjectURL(url);
+                            resolve(canvas);
+                        };
+                        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image')); };
+                        img.src = url;
+                    });
+                });
+        }
+
+        // A one-page A4 PDF holding the poster as a JPEG, centred with a margin.
+        function pdf(jpeg, w, h) {
+            var pageW = 595.28, pageH = 841.89, margin = 24;
+            var s = Math.min((pageW - 2 * margin) / w, (pageH - 2 * margin) / h);
+            var dw = w * s, dh = h * s, x = (pageW - dw) / 2, y = (pageH - dh) / 2;
+            var enc = new TextEncoder(), parts = [], offsets = [], length = 0;
+            function put(p) { var b = typeof p === 'string' ? enc.encode(p) : p; parts.push(b); length += b.length; }
+            function obj(n, write) { offsets[n] = length; put(n + ' 0 obj\n'); write(); put('\nendobj\n'); }
+            var draw = 'q ' + dw.toFixed(2) + ' 0 0 ' + dh.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm /Im0 Do Q';
+
+            put('%PDF-1.4\n');
+            obj(1, function () { put('<< /Type /Catalog /Pages 2 0 R >>'); });
+            obj(2, function () { put('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'); });
+            obj(3, function () { put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'); });
+            obj(4, function () {
+                put('<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n');
+                put(jpeg);
+                put('\nendstream');
+            });
+            obj(5, function () { put('<< /Length ' + draw.length + ' >>\nstream\n' + draw + '\nendstream'); });
+            var xref = length;
+            put('xref\n0 6\n0000000000 65535 f \n' + offsets.slice(1).map(function (o) { return String(o).padStart(10, '0') + ' 00000 n \n'; }).join(''));
+            put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+            return new Blob(parts, { type: 'application/pdf' });
+        }
+
+        function save(blob, ext) {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = box.dataset.name + (choice() === 'all' ? '-all-prayers' : '-suhoor-iftar') + '.' + ext;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }
+
+        box.querySelectorAll('[data-rmd-download]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                if (busy) return;
+                busy = true;
+                status.textContent = @json(__('ui.ramadan.poster_preparing'));
+                var kind = button.dataset.rmdDownload;
+                render()
+                    .then(function (canvas) {
+                        return new Promise(function (resolve) {
+                            canvas.toBlob(function (blob) { resolve({ canvas: canvas, blob: blob }); }, kind === 'pdf' ? 'image/jpeg' : 'image/png', 0.92);
+                        });
+                    })
+                    .then(function (r) {
+                        if (kind === 'png') return save(r.blob, 'png');
+                        return r.blob.arrayBuffer().then(function (buf) {
+                            save(pdf(new Uint8Array(buf), r.canvas.width, r.canvas.height), 'pdf');
+                        });
+                    })
+                    .catch(function () {})
+                    .then(function () { busy = false; status.textContent = ''; });
+            });
+        });
     })();
 </script>
 @endsection

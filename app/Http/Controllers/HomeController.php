@@ -82,17 +82,17 @@ class HomeController extends Controller
         try {
             $todayTiming = $this->resolveActiveTiming();
             $nextTiming = $this->resolveNextTiming($todayTiming);
-            $latestAnnouncement = Announcement::query()->published()->latest('publish_date')->first();
+            $liveAnnouncements = Announcement::query()->published()->latest('publish_date')->take(3)->get();
         } catch (Throwable) {
             $todayTiming = null;
             $nextTiming = null;
-            $latestAnnouncement = null;
+            $liveAnnouncements = collect();
         }
 
         return [
             'todayTiming' => $todayTiming,
             'nextTiming' => $nextTiming,
-            'latestAnnouncement' => $latestAnnouncement,
+            'liveAnnouncements' => $liveAnnouncements,
             'prayers' => $this->mapPrayers($todayTiming),
             'nextPrayers' => $this->mapPrayers($nextTiming),
             'showJumuah' => $this->shouldShowJumuah($todayTiming),

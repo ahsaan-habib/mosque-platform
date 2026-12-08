@@ -191,17 +191,27 @@
             <x-prayer-times-table :prayers="$prayers" />
         </section>
     </main>
-    @if ($latestAnnouncement)
-        <div class="prayer-live-marquee-wrap" aria-label="{{ __('ui.common.latest_announcement') }}">
+    @if ($liveAnnouncements->isNotEmpty())
+        @php($marqueeLabel = $liveAnnouncements->count() > 1 ? __('ui.nav.announcements') : __('ui.common.latest_announcement'))
+        <div class="prayer-live-marquee-wrap" aria-label="{{ $marqueeLabel }}">
             <div class="prayer-live-marquee">
-                <div class="prayer-live-marquee__track">
-                    <span class="prayer-live-marquee__badge">{{ __('ui.common.latest_announcement') }}</span>
-                    <span
-                        class="prayer-live-marquee__text">{{ $latestAnnouncement->localized('title') }}{{ $latestAnnouncement->localized('summary') ? ' - ' . $latestAnnouncement->localized('summary') : '' }}</span>
-                    <span class="prayer-live-marquee__divider"></span>
-                    <span class="prayer-live-marquee__badge">{{ __('ui.common.latest_announcement') }}</span>
-                    <span
-                        class="prayer-live-marquee__text">{{ $latestAnnouncement->localized('title') }}{{ $latestAnnouncement->localized('summary') ? ' - ' . $latestAnnouncement->localized('summary') : '' }}</span>
+                {{-- The list is drawn twice so the scroll loops seamlessly; the
+                     duration grows with it so more items do not scroll faster. --}}
+                <div class="prayer-live-marquee__track"
+                    style="animation-duration: {{ 28 * $liveAnnouncements->count() }}s">
+                    @foreach ([0, 1] as $copy)
+                        @if ($copy)
+                            <span class="prayer-live-marquee__divider"></span>
+                        @endif
+                        <span class="prayer-live-marquee__badge">{{ $marqueeLabel }}</span>
+                        @foreach ($liveAnnouncements as $announcement)
+                            @unless ($loop->first)
+                                <span class="prayer-live-marquee__divider"></span>
+                            @endunless
+                            <span
+                                class="prayer-live-marquee__text">{{ $announcement->localized('title') }}{{ $announcement->localized('summary') ? ' - ' . $announcement->localized('summary') : '' }}</span>
+                        @endforeach
+                    @endforeach
                 </div>
             </div>
         </div>

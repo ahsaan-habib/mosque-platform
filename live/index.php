@@ -70,11 +70,11 @@ $mapPrayers = static fn(?PrayerTiming $timing) => PrayerSchedule::rows($timing);
 try {
     $todayTiming = $resolveActiveTiming();
     $nextTiming = $resolveNextTiming($todayTiming);
-    $latestAnnouncement = Announcement::query()->published()->latest('publish_date')->first();
+    $liveAnnouncements = Announcement::query()->published()->latest('publish_date')->take(3)->get();
 } catch (Throwable) {
     $todayTiming = null;
     $nextTiming = null;
-    $latestAnnouncement = null;
+    $liveAnnouncements = collect();
 }
 
 $prayers = $mapPrayers($todayTiming);
@@ -111,7 +111,7 @@ echo view('prayer-live-tv', compact(
     'showJumuah',
     'nextTiming',
     'nextPrayers',
-    'latestAnnouncement',
+    'liveAnnouncements',
     'standaloneLive',
     'viteAssets'
 ))->render();

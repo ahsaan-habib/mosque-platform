@@ -6,93 +6,87 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      ARTICLE HEADER  ·  Dark green, Islamic geometric, gold accents
 ══════════════════════════════════════════════════════════════════════════════ --}}
-<div class="blog-article-header" style="padding:3.5rem 1.5rem 5rem;">
+<div class="blog-article-header {{ $post->featured_image_url ? 'blog-article-header--image' : '' }}">
 
     {{-- Radial gold highlight --}}
     <div class="absolute inset-0 pointer-events-none"
-         style="background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,162,39,.12) 0%, transparent 100%);"></div>
+         style="background:radial-gradient(ellipse 60% 50% at 30% 0%, rgba(201,162,39,.14) 0%, transparent 100%);"></div>
 
-    <div class="relative z-10 site-container mx-auto max-w-4xl">
+    <div class="blog-article-header__grid relative z-10 site-container mx-auto">
 
-        {{-- Breadcrumb --}}
-        <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs" aria-label="Breadcrumb"
-             style="color:rgba(255,255,255,.45);">
-            <a href="{{ route('blog.index') }}" class="transition hover:text-white">Blog</a>
-            @if ($post->category)
-                <span style="color:rgba(201,162,39,.5);">›</span>
-                <a href="{{ route('blog.category', $post->category) }}" class="transition hover:text-white">
-                    {{ $post->category->name }}
-                </a>
-            @endif
-            <span style="color:rgba(201,162,39,.5);">›</span>
-            <span style="color:rgba(255,255,255,.65);">{{ Str::limit($post->title, 42) }}</span>
-        </nav>
-
-        {{-- Badges --}}
-        <div class="flex flex-wrap items-center gap-3 mb-5">
-            @if ($post->is_featured)
-                <span class="badge-islamic">✦ Featured</span>
-            @endif
-            @if ($post->category)
-                <a href="{{ route('blog.category', $post->category) }}"
-                   class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
-                   style="background:rgba(255,255,255,.12); color:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.18);">
-                    {{ $post->category->icon }} {{ $post->category->name }}
-                </a>
-            @endif
-            <span class="text-xs" style="color:rgba(201,162,39,.7);">{{ $post->reading_time }}</span>
-        </div>
-
-        {{-- Title --}}
-        <h1 class="font-semibold text-white" style="font-size:clamp(1.8rem,4.5vw,3rem); line-height:1.15; max-width:42rem;">
-            {{ $post->title }}
-        </h1>
-
-        {{-- Author row --}}
-        <div class="mt-7 flex flex-wrap items-center gap-4 pt-5"
-             style="border-top:1px solid rgba(201,162,39,.2);">
-            <img src="{{ $post->user->avatar_url }}" alt="{{ $post->user->name }}"
-                class="h-11 w-11 rounded-full object-cover flex-shrink-0"
-                style="border:2px solid rgba(201,162,39,.4);">
-            <div>
-                <p class="text-sm font-semibold text-white">{{ $post->user->name }}</p>
-                @if ($post->user->bio)
-                    <p class="text-xs mt-0.5" style="color:rgba(255,255,255,.5);">{{ Str::limit($post->user->bio, 55) }}</p>
+        <div class="min-w-0">
+            {{-- Breadcrumb --}}
+            <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs" aria-label="Breadcrumb"
+                 style="color:rgba(255,255,255,.45);">
+                <a href="{{ route('blog.index') }}" class="transition hover:text-white">Blog</a>
+                @if ($post->category)
+                    <span style="color:rgba(201,162,39,.5);">›</span>
+                    <a href="{{ route('blog.category', $post->category) }}" class="transition hover:text-white">
+                        {{ $post->category->name }}
+                    </a>
                 @endif
+                <span style="color:rgba(201,162,39,.5);">›</span>
+                <span style="color:rgba(255,255,255,.65);">{{ Str::limit($post->title, 42) }}</span>
+            </nav>
+
+            {{-- Badges --}}
+            <div class="flex flex-wrap items-center gap-3 mb-5">
+                @if ($post->is_featured)
+                    <span class="badge-islamic">✦ Featured</span>
+                @endif
+                @if ($post->category)
+                    <a href="{{ route('blog.category', $post->category) }}"
+                       class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
+                       style="background:rgba(255,255,255,.12); color:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.18);">
+                        {{ $post->category->icon }} {{ $post->category->name }}
+                    </a>
+                @endif
+                <span class="text-xs" style="color:rgba(201,162,39,.75);">{{ $post->reading_time }}</span>
             </div>
-            <div class="ml-auto text-right text-xs" style="color:rgba(255,255,255,.5);">
-                <p>{{ $post->published_at->format('d M Y') }}</p>
-                <p class="mt-0.5">{{ $post->approvedComments->count() }} comment{{ $post->approvedComments->count() !== 1 ? 's' : '' }}</p>
+
+            {{-- Title --}}
+            <h1 class="blog-article-header__title font-semibold text-white">
+                {{ $post->title }}
+            </h1>
+
+            @if ($post->excerpt)
+                <p class="mt-5 text-base leading-relaxed sm:text-lg" style="color:rgba(255,255,255,.72); max-width:38rem;">
+                    {{ $post->excerpt }}
+                </p>
+            @endif
+
+            {{-- Author row --}}
+            <div class="mt-8 flex flex-wrap items-center gap-4 pt-5"
+                 style="border-top:1px solid rgba(201,162,39,.2);">
+                <img src="{{ $post->user->avatar_url }}" alt="{{ $post->user->name }}"
+                    class="h-11 w-11 rounded-full object-cover flex-shrink-0"
+                    style="border:2px solid rgba(201,162,39,.4);">
+                <div>
+                    <p class="text-sm font-semibold text-white">{{ $post->user->name }}</p>
+                    @if ($post->user->bio)
+                        <p class="text-xs mt-0.5" style="color:rgba(255,255,255,.5);">{{ Str::limit($post->user->bio, 55) }}</p>
+                    @endif
+                </div>
+                <div class="ml-auto text-right text-xs" style="color:rgba(255,255,255,.5);">
+                    <p>{{ $post->published_at->format('d M Y') }}</p>
+                    <p class="mt-0.5">{{ $post->approvedComments->count() }} comment{{ $post->approvedComments->count() !== 1 ? 's' : '' }}</p>
+                </div>
             </div>
         </div>
-    </div>
 
-    {{-- Arch wave at bottom --}}
-    <div class="absolute bottom-0 left-0 right-0 pointer-events-none" style="color:#f8fbf8;">
-        <svg viewBox="0 0 1440 50" fill="currentColor" xmlns="http://www.w3.org/2000/svg"
-             class="w-full" preserveAspectRatio="none">
-            <path d="M0,50 L0,32 Q360,5 720,28 Q1080,50 1440,28 L1440,50 Z"/>
-        </svg>
+        {{-- Featured image in an arch, beside the title --}}
+        @if ($post->featured_image_url)
+            <figure class="blog-article-header__figure">
+                <img src="{{ $post->featured_image_url }}" alt="{{ $post->title }}">
+            </figure>
+        @endif
     </div>
 </div>
 
 {{-- ══════════════════════════════════════════════════════════════════════════
      ARTICLE BODY
 ══════════════════════════════════════════════════════════════════════════════ --}}
-<article class="site-container mx-auto max-w-4xl px-6 pb-4">
-
-    {{-- Featured image --}}
-    @if ($post->featured_image_url)
-        <div class="relative -mt-6 mb-10 overflow-hidden rounded-[1.8rem] shadow-[0_20px_60px_rgba(5,26,18,.15)]">
-            <img src="{{ $post->featured_image_url }}" alt="{{ $post->title }}"
-                class="w-full object-cover" style="max-height:480px;">
-            {{-- Subtle gold glow at bottom of image --}}
-            <div class="absolute bottom-0 left-0 right-0 h-16"
-                 style="background:linear-gradient(transparent, rgba(253,248,238,.4));"></div>
-        </div>
-    @else
-        <div class="h-6"></div>
-    @endif
+<article class="site-container mx-auto max-w-4xl px-6 pb-4 pt-12">
 
     {{-- Gold diamond divider --}}
     <div class="gold-divider mb-10"></div>

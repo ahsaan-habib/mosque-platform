@@ -3077,6 +3077,56 @@
         background: linear-gradient(170deg, #051a12 0%, #0a3d2e 100%);
         position: relative;
         overflow: hidden;
+        padding: 3rem 1.5rem 3.5rem;
+        /* A soft arc at the foot, cut from the header itself so whatever
+           page background sits below shows through without a seam. */
+        border-bottom-left-radius: 50% 1.75rem;
+        border-bottom-right-radius: 50% 1.75rem;
+    }
+    .blog-article-header__grid {
+        display: grid;
+        gap: 2.25rem;
+        max-width: 56rem;
+    }
+    .blog-article-header__title {
+        font-size: clamp(1.8rem, 4.5vw, 3rem);
+        line-height: 1.15;
+        max-width: 42rem;
+        text-wrap: balance;
+    }
+    .blog-article-header__figure {
+        position: relative;
+        margin: 0;
+        overflow: hidden;
+        aspect-ratio: 16 / 10;
+        border-radius: 7rem 7rem 1.4rem 1.4rem;
+        border: 1px solid rgba(201,162,39,.45);
+        box-shadow: 0 0 0 6px rgba(201,162,39,.08), 0 24px 60px rgba(0,0,0,.35);
+    }
+    .blog-article-header__figure img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    @media (min-width: 1024px) {
+        .blog-article-header {
+            padding: 4rem 2rem 5rem;
+            border-bottom-left-radius: 50% 3rem;
+            border-bottom-right-radius: 50% 3rem;
+        }
+        .blog-article-header--image .blog-article-header__grid {
+            max-width: 76rem;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            align-items: center;
+            gap: 3.5rem;
+        }
+        .blog-article-header--image .blog-article-header__title {
+            font-size: clamp(2.2rem, 3.4vw, 3.2rem);
+        }
+        .blog-article-header__figure {
+            aspect-ratio: 4 / 3.4;
+            border-radius: 14rem 14rem 1.8rem 1.8rem;
+        }
     }
     .blog-article-header::before {
         content: '';

@@ -9,9 +9,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Docker Ready](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](#docker-quick-start)
 
-[Live Demo](https://joensuunmoskeija.fi) · [Quick Start](#quick-start) · [Docker](#docker-quick-start) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
+[Live Site](https://joensuunmoskeija.fi) · [Quick Start](#quick-start) · [Docker](#docker-quick-start) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
 
 </div>
+
+> **In production:** this platform runs the website of Joensuun Moskeija, the mosque in Joensuu, Finland, at **[joensuunmoskeija.fi](https://joensuunmoskeija.fi)**.
+> That site's own branding, timetable and settings live outside this repository; everything here is generic and ready for any mosque.
 
 ---
 

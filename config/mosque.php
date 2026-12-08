@@ -151,7 +151,7 @@ return [
     | Examples:
     |   MOSQUE_LOCALES=en              (English only)
     |   MOSQUE_LOCALES=en,ar           (English + Arabic)
-    |   MOSQUE_LOCALES=fi,en           (Finnish + English — original Joensuu setup)
+    |   MOSQUE_LOCALES=fi,en           (Finnish + English)
     |   MOSQUE_LOCALES=en,fr,ar        (English, French, Arabic)
     |   MOSQUE_LOCALES=en,ur           (English + Urdu — add lang/ur/ui.php)
     |   MOSQUE_LOCALES=en,bn           (English + Bengali)

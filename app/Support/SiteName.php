@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Splits a mosque's name into its Latin and Arabic halves.
  *
- * The name is one settings field — "Joensuu Moskeija (PKIY)مسجد يوينسو" — with
+ * The name is one settings field — "Al-Noor Moskeija (ANY)مسجد النور" — with
  * the two scripts run together and often no space between them. Set as a
  * single line it reads as a collision: Latin letterforms butting into Arabic
  * ones, wrapping wherever the box happens to end.
@@ -35,7 +35,7 @@ class SiteName
         }
 
         // The Arabic half is everything from the first Arabic letter to the
-        // last. Anything outside that run — a "(PKIY)" before it, a stray word
+        // last. Anything outside that run — a "(ANY)" before it, a stray word
         // after — belongs to the Latin half, so neither script loses a piece
         // of itself to the other.
         preg_match('/^(.*?)(['.self::ARABIC.'][\s\S]*['.self::ARABIC.']|['.self::ARABIC.'])(.*)$/u', $name, $m);

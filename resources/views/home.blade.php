@@ -1,6 +1,6 @@
 @php($title = __('ui.nav.home'))
-@php($siteName = $siteSettings?->localized('site_name') ?? 'Joensuu mosque Masjid (PKIY) المسجد')
-@php($siteLocation = $siteSettings?->localized('location') ?? 'Joensuu, Finland')
+@php($siteName = $siteSettings?->localized('site_name') ?? config('mosque.name', 'Your Mosque'))
+@php($siteLocation = $siteSettings?->localized('location') ?? config('mosque.location', 'City, Country'))
 @php($heroTagline = $siteSettings?->localized('hero_tagline'))
 @php($heroTitle = $page?->localized('hero_title') ?? $siteName)
 @php($heroSubtitle = $page?->localized('hero_subtitle') ?? __('ui.home.hero_subtitle'))

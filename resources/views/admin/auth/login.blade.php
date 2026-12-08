@@ -12,7 +12,9 @@
         <div class="w-full max-w-md rounded-[2rem] border border-emerald-900/10 bg-white p-8 shadow-2xl shadow-emerald-900/10 backdrop-blur-xl">
             <p class="font-arabic text-center text-3xl text-emerald-700">بسم الله</p>
             <h1 class="mt-4 text-center text-3xl font-semibold">Admin Login</h1>
-            <p class="mt-2 text-center text-sm text-slate-500">Default seeded account: `admin@joensuumosque.fi` / `password`</p>
+            @if (app()->environment('local'))
+                <p class="mt-2 text-center text-sm text-slate-500">Default seeded account: `{{ config('mosque.admin_email') }}` / `password`</p>
+            @endif
             <form method="POST" action="{{ route('admin.login.store') }}" class="mt-8 space-y-5">
                 @csrf
                 <div>

@@ -79,7 +79,7 @@
             </div>
             <div>
                 <label class="form-label">Location Text</label>
-                <input class="form-input" name="location_text" value="{{ old('location_text', $template->location_text) }}" placeholder="Joensuu - Karelia">
+                <input class="form-input" name="location_text" value="{{ old('location_text', $template->location_text) }}" placeholder="City - Region">
             </div>
             <div>
                 <label class="form-label">Date Text</label>

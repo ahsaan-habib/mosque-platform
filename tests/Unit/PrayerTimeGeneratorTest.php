@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class PrayerTimeGeneratorTest extends TestCase
 {
-    public function test_it_generates_all_prayer_times_for_joensuu(): void
+    public function test_it_generates_all_prayer_times_for_a_high_latitude_city(): void
     {
         $generator = new PrayerTimeGenerator();
 

@@ -11,6 +11,14 @@ class LocalizationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // These tests describe a Finnish-first install with English as second language.
+        config(['mosque.locales' => ['fi', 'en'], 'app.locale' => 'fi']);
+    }
+
     public function test_public_site_defaults_to_finnish(): void
     {
         $this->withoutVite();

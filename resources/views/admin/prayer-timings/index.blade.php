@@ -6,7 +6,7 @@
         <div>
             <p class="section-kicker">Prayer Timings</p>
             <h1 class="section-title">Manage yearly prayer calendar</h1>
-            <p class="mt-2 text-sm text-slate-600">Generate the full Joensuu timetable, store Hijri dates for every day, and update whole ranges without editing one row at a time.</p>
+            <p class="mt-2 text-sm text-slate-600">Generate the full yearly timetable, store Hijri dates for every day, and update whole ranges without editing one row at a time.</p>
         </div>
         <div class="flex flex-wrap gap-3 prayer-actions">
             <a href="{{ route('admin.prayer-timings.template') }}" class="rounded-full border border-emerald-900/10 bg-white px-4 py-3 text-sm text-slate-700">Excel Template</a>
@@ -22,7 +22,7 @@
             <div class="mb-4">
                 <p class="section-kicker">Yearly Generator</p>
                 <h2 class="section-title text-2xl">Generate a full year of prayer times</h2>
-                <p class="mt-2 text-sm text-slate-600">Use Joensuu defaults, then regenerate whenever the mosque wants different calculation settings or minute offsets.</p>
+                <p class="mt-2 text-sm text-slate-600">Start from the mosque defaults in your .env, then regenerate whenever the mosque wants different calculation settings or minute offsets.</p>
             </div>
 
             <form method="POST" action="{{ route('admin.prayer-timings.generate-year') }}" class="admin-form-grid prayer-compact-grid">
@@ -32,15 +32,15 @@
                     <input class="form-input" type="number" min="2020" max="2100" name="year" value="{{ $generatorDefaults['year'] }}" required>
                 </div>
                 <div>
-                    <label class="form-label prayer-label-with-tip">Timezone <span class="prayer-tip" title="For Joensuu this should normally stay Europe/Helsinki.">?</span></label>
+                    <label class="form-label prayer-label-with-tip">Timezone <span class="prayer-tip" title="IANA timezone of the mosque, e.g. Europe/London.">?</span></label>
                     <input class="form-input" name="timezone" value="{{ $generatorDefaults['timezone'] }}" required>
                 </div>
                 <div>
-                    <label class="form-label prayer-label-with-tip">Latitude <span class="prayer-tip" title="Joensuu default latitude used for yearly calculation.">?</span></label>
+                    <label class="form-label prayer-label-with-tip">Latitude <span class="prayer-tip" title="Mosque latitude used for yearly calculation (MOSQUE_LATITUDE).">?</span></label>
                     <input class="form-input" name="latitude" value="{{ $generatorDefaults['latitude'] }}" required>
                 </div>
                 <div>
-                    <label class="form-label prayer-label-with-tip">Longitude <span class="prayer-tip" title="Joensuu default longitude used for yearly calculation.">?</span></label>
+                    <label class="form-label prayer-label-with-tip">Longitude <span class="prayer-tip" title="Mosque longitude used for yearly calculation (MOSQUE_LONGITUDE).">?</span></label>
                     <input class="form-input" name="longitude" value="{{ $generatorDefaults['longitude'] }}" required>
                 </div>
                 <div>

@@ -23,7 +23,7 @@ MOSQUE_LOCALES=en
 # English + Arabic
 MOSQUE_LOCALES=en,ar
 
-# Finnish + English (original Joensuu setup)
+# Finnish + English
 MOSQUE_LOCALES=fi,en
 
 # English + Urdu + Arabic

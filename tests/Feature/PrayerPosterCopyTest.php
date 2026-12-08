@@ -23,7 +23,7 @@ class PrayerPosterCopyTest extends TestCase
             'name' => 'Masjid Timetable — Mar 2026',
             'title' => 'Prayer Timetable',
             'subtitle' => 'Ramadan 1447',
-            'location_text' => 'Joensuu — Karelia',
+            'location_text' => 'City — Region',
             'date_text' => '2026. 03. 01',
             'footer_text' => 'Please arrive five minutes early.',
             'start_date' => '2026-03-01',
@@ -61,7 +61,7 @@ class PrayerPosterCopyTest extends TestCase
 
         $this->assertSame('Prayer Timetable', $copy->title);
         $this->assertSame('Ramadan 1447', $copy->subtitle);
-        $this->assertSame('Joensuu — Karelia', $copy->location_text);
+        $this->assertSame('City — Region', $copy->location_text);
         $this->assertSame('Please arrive five minutes early.', $copy->footer_text);
 
         $this->assertSame('#123456', $copy->header_background_color);

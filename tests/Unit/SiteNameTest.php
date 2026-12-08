@@ -11,23 +11,23 @@ class SiteNameTest extends TestCase
     {
         // The real setting: no space between ")" and the first Arabic letter.
         $this->assertSame(
-            ['latin' => 'Joensuu Moskeija (PKIY)', 'arabic' => 'مسجد يوينسو'],
-            SiteName::parts('Joensuu Moskeija (PKIY)مسجد يوينسو')
+            ['latin' => 'Al-Noor Moskeija (ANY)', 'arabic' => 'مسجد النور'],
+            SiteName::parts('Al-Noor Moskeija (ANY)مسجد النور')
         );
     }
 
     public function test_it_splits_a_name_with_a_space_between_the_scripts(): void
     {
         $this->assertSame(
-            ['latin' => 'Joensuu mosque Masjid (PKIY)', 'arabic' => 'المسجد'],
-            SiteName::parts('Joensuu mosque Masjid (PKIY) المسجد')
+            ['latin' => 'Al-Noor mosque Masjid (ANY)', 'arabic' => 'المسجد'],
+            SiteName::parts('Al-Noor mosque Masjid (ANY) المسجد')
         );
     }
 
     public function test_a_name_in_one_script_keeps_its_whole_self(): void
     {
         $this->assertSame(['latin' => 'Plain English Mosque', 'arabic' => null], SiteName::parts('Plain English Mosque'));
-        $this->assertSame(['latin' => null, 'arabic' => 'مسجد يوينسو'], SiteName::parts('مسجد يوينسو'));
+        $this->assertSame(['latin' => null, 'arabic' => 'مسجد النور'], SiteName::parts('مسجد النور'));
     }
 
     public function test_latin_on_both_sides_of_the_arabic_stays_with_the_latin(): void
@@ -43,8 +43,8 @@ class SiteNameTest extends TestCase
     {
         // A heading ending in a lone dash is the seam showing.
         $this->assertSame(
-            ['latin' => 'Joensuu Mosque', 'arabic' => 'مسجد'],
-            SiteName::parts('Joensuu Mosque — مسجد')
+            ['latin' => 'Al-Noor Mosque', 'arabic' => 'مسجد'],
+            SiteName::parts('Al-Noor Mosque — مسجد')
         );
     }
 

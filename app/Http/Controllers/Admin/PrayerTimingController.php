@@ -790,12 +790,12 @@ class PrayerTimingController extends Controller
     {
         return [
             'year' => old('year', $year),
-            'latitude' => old('latitude', '62.6010'),
-            'longitude' => old('longitude', '29.7636'),
-            'timezone' => old('timezone', 'Europe/Helsinki'),
-            'fajr_angle' => old('fajr_angle', '15'),
-            'isha_angle' => old('isha_angle', '15'),
-            'asr_method' => old('asr_method', 'standard'),
+            'latitude' => old('latitude', (string) config('mosque.latitude')),
+            'longitude' => old('longitude', (string) config('mosque.longitude')),
+            'timezone' => old('timezone', config('mosque.timezone')),
+            'fajr_angle' => old('fajr_angle', (string) config('mosque.fajr_angle')),
+            'isha_angle' => old('isha_angle', (string) config('mosque.isha_angle')),
+            'asr_method' => old('asr_method', config('mosque.asr_method')),
             'offsets' => [
                 'fajr' => old('offsets.fajr', '0'),
                 'sunrise' => old('offsets.sunrise', '0'),

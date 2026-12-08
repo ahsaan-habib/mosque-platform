@@ -1,5 +1,5 @@
 @php($title = __('ui.nav.prayer_times'))
-@php($siteName = $siteSettings?->localized('site_name') ?? 'Joensuu mosque Masjid (PKIY) المسجد')
+@php($siteName = $siteSettings?->localized('site_name') ?? config('mosque.name', 'Your Mosque'))
 @php(
     $prayerWidgetTranslations = json_encode(
         [

@@ -210,6 +210,8 @@ return [
         'poster_subtitle' => 'Suhoor ends at Fajr · Iftar at Maghrib',
         'poster_dates' => ':from – :to · Eid al-Fitr :eid',
         'poster_day_col' => 'Ramadan · Date',
+        'poster_fajr_short' => 'Fajr / Suhoor',
+        'poster_maghrib_short' => 'Maghrib / Iftar',
         'hours' => 'h',
         'minutes' => 'min',
     ],

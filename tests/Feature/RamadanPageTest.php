@@ -108,7 +108,8 @@ class RamadanPageTest extends TestCase
 
         $this->get(route('ramadan.poster', ['prayers' => 'all']))
             ->assertOk()
-            ->assertDontSee('Suhoor ends (Fajr)')
+            ->assertSee('Fajr / Suhoor')
+            ->assertSee('Maghrib / Iftar')
             ->assertSee('data-column-header="isha"', false)
             ->assertSee('data-column-header="dhuhr"', false)
             ->assertSee('18:40');

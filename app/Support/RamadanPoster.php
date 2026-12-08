@@ -97,14 +97,13 @@ class RamadanPoster
                     $column['enabled'] = in_array($key, ['day_label', 'fajr', 'maghrib'], true);
                 }
 
-                // Fajr and Maghrib stand out; with only those two they are named
-                // for the fast, with every prayer the subtitle says it instead.
+                // Fajr and Maghrib stand out and say what they mean for the fast,
+                // in full when they are alone, shorter beside every prayer.
                 if ($key === 'fajr' || $key === 'maghrib') {
                     $column['accent'] = true;
-
-                    if (! $allPrayers) {
-                        $column['label'] = __($key === 'fajr' ? 'ui.ramadan.suhoor_ends' : 'ui.ramadan.iftar');
-                    }
+                    $column['label'] = __($allPrayers
+                        ? "ui.ramadan.poster_{$key}_short"
+                        : ($key === 'fajr' ? 'ui.ramadan.suhoor_ends' : 'ui.ramadan.iftar'));
                 }
 
                 return $column;

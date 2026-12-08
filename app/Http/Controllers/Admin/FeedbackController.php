@@ -21,9 +21,9 @@ class FeedbackController extends Controller
             ->withQueryString();
 
         $counts = [
-            'all'        => Feedback::count(),
+            'all' => Feedback::count(),
             'unreviewed' => Feedback::unreviewed()->count(),
-            'reviewed'   => Feedback::reviewed()->count(),
+            'reviewed' => Feedback::reviewed()->count(),
         ];
 
         $avgRating = round(Feedback::whereNotNull('rating')->avg('rating'), 1);

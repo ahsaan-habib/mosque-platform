@@ -6,15 +6,16 @@ use App\Models\Announcement;
 use App\Models\PrayerTiming;
 use App\Support\PrayerSchedule;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__.'/../vendor/autoload.php';
 
-$app = require __DIR__ . '/../bootstrap/app.php';
+$app = require __DIR__.'/../bootstrap/app.php';
 
 $kernel = $app->make(Kernel::class);
-$request = Illuminate\Http\Request::capture();
+$request = Request::capture();
 
 $app->instance('request', $request);
 $kernel->bootstrap();
@@ -24,7 +25,7 @@ URL::forceScheme($request->getScheme());
 
 $appUrlHost = parse_url((string) config('app.url'), PHP_URL_HOST);
 $assetBaseUrl = $appUrlHost
-    ? $request->getScheme() . '://' . $appUrlHost
+    ? $request->getScheme().'://'.$appUrlHost
     : rtrim((string) config('app.url'), '/');
 
 config([
@@ -43,7 +44,7 @@ if (! in_array($locale, ['fi', 'en'], true)) {
 
 app()->setLocale($locale);
 
-$prayerNow = static fn(): Carbon => now('Europe/Helsinki');
+$prayerNow = static fn (): Carbon => now('Europe/Helsinki');
 
 $resolveActiveTiming = static function () use ($prayerNow): ?PrayerTiming {
     return PrayerTiming::query()->whereDate('date', $prayerNow()->toDateString())->first()
@@ -63,9 +64,9 @@ $resolveNextTiming = static function (?PrayerTiming $timing): ?PrayerTiming {
 
 // The rows come from App\Support\PrayerSchedule so this standalone entry
 // point and the ordinary controller cannot drift — they already had.
-$shouldShowJumuah = static fn(?PrayerTiming $timing): bool => PrayerSchedule::showsJumuah($timing);
+$shouldShowJumuah = static fn (?PrayerTiming $timing): bool => PrayerSchedule::showsJumuah($timing);
 
-$mapPrayers = static fn(?PrayerTiming $timing) => PrayerSchedule::rows($timing);
+$mapPrayers = static fn (?PrayerTiming $timing) => PrayerSchedule::rows($timing);
 
 try {
     $todayTiming = $resolveActiveTiming();
@@ -86,7 +87,7 @@ $viteAssets = [
     'js' => null,
 ];
 
-$manifestPath = __DIR__ . '/../public/build/manifest.json';
+$manifestPath = __DIR__.'/../public/build/manifest.json';
 
 if (is_file($manifestPath)) {
     $manifest = json_decode((string) file_get_contents($manifestPath), true);
@@ -96,8 +97,8 @@ if (is_file($manifestPath)) {
         $jsFile = $manifest['resources/js/app.js']['file'] ?? null;
 
         $viteAssets = [
-            'css' => $cssFile ? rtrim($assetBaseUrl, '/') . '/build/' . ltrim($cssFile, '/') : null,
-            'js' => $jsFile ? rtrim($assetBaseUrl, '/') . '/build/' . ltrim($jsFile, '/') : null,
+            'css' => $cssFile ? rtrim($assetBaseUrl, '/').'/build/'.ltrim($cssFile, '/') : null,
+            'js' => $jsFile ? rtrim($assetBaseUrl, '/').'/build/'.ltrim($jsFile, '/') : null,
         ];
     }
 }

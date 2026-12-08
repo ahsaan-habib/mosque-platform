@@ -47,19 +47,19 @@ class PrayerSchedule
     }
 
     /**
-     * @param  string  $key     the row's identity, and the azan column
-     * @param  ?string $source  a different column to read from, when the
-     *                          occasion renames the prayer (Friday's Jumuah)
+     * @param  string  $key  the row's identity, and the azan column
+     * @param  ?string  $source  a different column to read from, when the
+     *                           occasion renames the prayer (Friday's Jumuah)
      */
     protected static function row(PrayerTiming $timing, string $key, string $name, ?string $source = null): array
     {
         $source ??= $key;
 
         return [
-            'key'              => $key,
-            'name'             => $name,
-            'time'             => self::normalize($timing->{$source}),
-            'iqama'            => $timing->iqamaFor($source),
+            'key' => $key,
+            'name' => $name,
+            'time' => self::normalize($timing->{$source}),
+            'iqama' => $timing->iqamaFor($source),
             'iqama_is_default' => ! $timing->hasExplicitIqamaFor($source),
         ];
     }

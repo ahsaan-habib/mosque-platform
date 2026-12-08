@@ -22,8 +22,7 @@ class PrayerTimingController extends Controller
 {
     public function __construct(
         protected PrayerTimeGenerator $generator,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {
@@ -118,6 +117,7 @@ class PrayerTimingController extends Controller
                     ]);
                     $skipped++;
                     $date = $date->addDay();
+
                     continue;
                 }
 
@@ -457,7 +457,7 @@ class PrayerTimingController extends Controller
 
     public function downloadTemplate(): StreamedResponse
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->fromArray([$this->spreadsheetColumns()], null, 'A1');
         $sheet->fromArray([[
@@ -476,7 +476,7 @@ class PrayerTimingController extends Controller
 
     public function export(): StreamedResponse
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->fromArray([$this->spreadsheetColumns()], null, 'A1');
 
@@ -571,7 +571,7 @@ class PrayerTimingController extends Controller
 
     public function create()
     {
-        return view('admin.prayer-timings.form', ['timing' => new PrayerTiming()]);
+        return view('admin.prayer-timings.form', ['timing' => new PrayerTiming]);
     }
 
     public function store(Request $request)

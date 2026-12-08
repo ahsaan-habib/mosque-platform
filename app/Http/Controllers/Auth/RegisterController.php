@@ -18,19 +18,19 @@ class RegisterController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name'     => ['required', 'string', 'max:100'],
-            'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
             'timezone' => ['nullable', 'string', 'max:60'],
         ]);
 
         $user = User::query()->create([
-            'name'      => $data['name'],
-            'email'     => $data['email'],
-            'password'  => $data['password'],
-            'is_admin'  => false,
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'is_admin' => false,
             'is_member' => true,
-            'timezone'  => $data['timezone'] ?? 'UTC',
+            'timezone' => $data['timezone'] ?? 'UTC',
             'notification_preferences' => User::defaultNotificationPreferences(),
         ]);
 

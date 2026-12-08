@@ -9,8 +9,8 @@ use App\Models\Notice;
 use App\Models\Page;
 use App\Models\PrayerPosterTemplate;
 use App\Models\PrayerTiming;
-use App\Support\PrayerSchedule;
 use App\Support\PrayerPosterBuilder;
+use App\Support\PrayerSchedule;
 use Illuminate\Support\Carbon;
 use Throwable;
 
@@ -145,7 +145,7 @@ class HomeController extends Controller
         $time = trim($time);
 
         if (preg_match('/^\d{2}:\d{2}$/', $time)) {
-            return $time . ':00';
+            return $time.':00';
         }
 
         return $time;
@@ -166,7 +166,7 @@ class HomeController extends Controller
         ]);
 
         $slides = $monthStarts
-            ->map(function (Carbon $monthStart, int $index) use ($currentMonth) {
+            ->map(function (Carbon $monthStart, int $index) {
                 $monthEnd = $monthStart->copy()->endOfMonth();
 
                 $template = PrayerPosterTemplate::query()

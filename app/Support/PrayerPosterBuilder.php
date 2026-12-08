@@ -86,12 +86,12 @@ class PrayerPosterBuilder
         $displayOptions = array_merge(self::defaultDisplayOptions(), $template->display_options ?? []);
 
         $columns = collect(self::normalizedColumns($template->columns))
-            ->filter(fn(array $column) => $column['enabled'])
+            ->filter(fn (array $column) => $column['enabled'])
             ->values();
 
         if ($columns->isEmpty()) {
             $columns = collect(self::normalizedColumns(self::defaultColumns()))
-                ->filter(fn(array $column) => $column['enabled'])
+                ->filter(fn (array $column) => $column['enabled'])
                 ->values();
         }
 
@@ -103,14 +103,14 @@ class PrayerPosterBuilder
         $autoMonthLabels = self::resolveAutoMonthLabels($rows);
 
         $rows = $rows
-            ->map(fn(PrayerTiming $timing) => self::mapTimingRow($timing, $columns, $displayOptions))
+            ->map(fn (PrayerTiming $timing) => self::mapTimingRow($timing, $columns, $displayOptions))
             ->values();
 
         if ($rows->isEmpty()) {
             $rows = collect([
                 [
                     'date' => null,
-                    'values' => $columns->mapWithKeys(fn(array $column) => [$column['key'] => $column['key'] === 'day_label' ? 'No prayer timings in this range' : '']),
+                    'values' => $columns->mapWithKeys(fn (array $column) => [$column['key'] => $column['key'] === 'day_label' ? 'No prayer timings in this range' : '']),
                 ],
             ]);
         }
@@ -342,8 +342,8 @@ class PrayerPosterBuilder
         $weekday = trim((string) ($parts['weekday'] ?? ''));
         $gregorianDay = trim((string) ($parts['gregorian_day'] ?? ''));
 
-        return trim(collect([$prefix, $hijriDay, $weekday, $gregorianDay !== '' ? '- ' . $gregorianDay : ''])
-            ->filter(fn(string $part) => trim($part) !== '')
+        return trim(collect([$prefix, $hijriDay, $weekday, $gregorianDay !== '' ? '- '.$gregorianDay : ''])
+            ->filter(fn (string $part) => trim($part) !== '')
             ->implode(' '));
     }
 

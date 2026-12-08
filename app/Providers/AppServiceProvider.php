@@ -6,7 +6,6 @@ use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Blade;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
 
         // If manifest doesn't exist and we're not in a testing environment,
         // check if user needs to build assets
-        if (!file_exists($manifestPath) && !app()->runningUnitTests() && !app()->runningInConsole()) {
+        if (! file_exists($manifestPath) && ! app()->runningUnitTests() && ! app()->runningInConsole()) {
             $viteDevServerRunning = @fsockopen('127.0.0.1', 5173, $errno, $errstr, 1);
             if ($viteDevServerRunning) {
                 fclose($viteDevServerRunning);

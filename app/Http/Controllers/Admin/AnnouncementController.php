@@ -18,7 +18,7 @@ class AnnouncementController extends Controller
 
     public function create()
     {
-        return view('admin.announcements.form', ['announcement' => new Announcement()]);
+        return view('admin.announcements.form', ['announcement' => new Announcement]);
     }
 
     public function store(Request $request)

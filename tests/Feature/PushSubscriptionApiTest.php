@@ -15,7 +15,7 @@ class PushSubscriptionApiTest extends TestCase
         parent::setUp();
 
         config([
-            'push.vapid.public_key'  => 'BLmfnAnR9JHg_Jb9GW5HbJMS89vgiHkugD-9YDuDLVZdAkkfLfmocnsgcka4flGwMISh3m7K7m17dO118Cdcn_w',
+            'push.vapid.public_key' => 'BLmfnAnR9JHg_Jb9GW5HbJMS89vgiHkugD-9YDuDLVZdAkkfLfmocnsgcka4flGwMISh3m7K7m17dO118Cdcn_w',
             'push.vapid.private_key' => 'LaPjBj45cQSZ473oohoPN1hOUFajIl_TsvQUlrsE--A',
         ]);
     }
@@ -48,11 +48,11 @@ class PushSubscriptionApiTest extends TestCase
     public function test_it_stores_a_subscription_with_the_chosen_advance(): void
     {
         $this->postJson('/api/notifications/subscribe', [
-            'endpoint'        => 'https://push.example/a',
-            'p256dh_key'      => 'p256dh',
-            'auth_token'      => 'auth',
+            'endpoint' => 'https://push.example/a',
+            'p256dh_key' => 'p256dh',
+            'auth_token' => 'auth',
             'advance_minutes' => 30,
-            'prayer_filters'  => ['fajr', 'asr'],
+            'prayer_filters' => ['fajr', 'asr'],
         ])->assertOk()->assertJson(['ok' => true, 'advance_minutes' => 30]);
 
         $subscription = PushSubscription::firstWhere('endpoint', 'https://push.example/a');
@@ -64,9 +64,9 @@ class PushSubscriptionApiTest extends TestCase
     public function test_an_advance_choice_the_server_does_not_offer_is_refused(): void
     {
         $this->postJson('/api/notifications/subscribe', [
-            'endpoint'        => 'https://push.example/a',
-            'p256dh_key'      => 'p256dh',
-            'auth_token'      => 'auth',
+            'endpoint' => 'https://push.example/a',
+            'p256dh_key' => 'p256dh',
+            'auth_token' => 'auth',
             'advance_minutes' => 7,
         ])->assertStatus(422);
     }
@@ -74,7 +74,7 @@ class PushSubscriptionApiTest extends TestCase
     public function test_resubscribing_the_same_browser_updates_one_row(): void
     {
         $payload = [
-            'endpoint'   => 'https://push.example/a',
+            'endpoint' => 'https://push.example/a',
             'p256dh_key' => 'p256dh',
             'auth_token' => 'auth',
         ];
@@ -89,16 +89,16 @@ class PushSubscriptionApiTest extends TestCase
     public function test_changing_the_advance_afterwards_reaches_the_stored_subscription(): void
     {
         $this->postJson('/api/notifications/subscribe', [
-            'endpoint'        => 'https://push.example/a',
-            'p256dh_key'      => 'p256dh',
-            'auth_token'      => 'auth',
+            'endpoint' => 'https://push.example/a',
+            'p256dh_key' => 'p256dh',
+            'auth_token' => 'auth',
             'advance_minutes' => 10,
         ])->assertOk();
 
         $this->postJson('/api/notifications/filters', [
-            'endpoint'        => 'https://push.example/a',
+            'endpoint' => 'https://push.example/a',
             'advance_minutes' => 15,
-            'prayer_filters'  => ['fajr', 'maghrib'],
+            'prayer_filters' => ['fajr', 'maghrib'],
         ])->assertOk()->assertJson(['ok' => true, 'advance_minutes' => 15]);
 
         $subscription = PushSubscription::first();
@@ -110,7 +110,7 @@ class PushSubscriptionApiTest extends TestCase
     public function test_changing_settings_for_an_endpoint_the_server_forgot_says_so(): void
     {
         $this->postJson('/api/notifications/filters', [
-            'endpoint'        => 'https://push.example/gone',
+            'endpoint' => 'https://push.example/gone',
             'advance_minutes' => 15,
         ])->assertStatus(404)->assertJson(['reason' => 'unknown_subscription']);
     }
@@ -118,7 +118,7 @@ class PushSubscriptionApiTest extends TestCase
     public function test_unsubscribing_removes_the_row(): void
     {
         $this->postJson('/api/notifications/subscribe', [
-            'endpoint'   => 'https://push.example/a',
+            'endpoint' => 'https://push.example/a',
             'p256dh_key' => 'p256dh',
             'auth_token' => 'auth',
         ])->assertOk();

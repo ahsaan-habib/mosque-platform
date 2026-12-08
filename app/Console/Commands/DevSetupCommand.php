@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Process;
 class DevSetupCommand extends Command
 {
     protected $signature = 'dev:setup {--build-only : Only build assets without running servers}';
+
     protected $description = 'Set up the development environment with Vite dev server and Laravel server';
 
     public function handle(): int
@@ -16,16 +17,18 @@ class DevSetupCommand extends Command
         $this->newLine();
 
         // Check if npm is installed
-        if (!$this->commandExists('npm')) {
+        if (! $this->commandExists('npm')) {
             $this->error('❌ npm not found. Please install Node.js first.');
+
             return 1;
         }
 
         // Check if npm packages are installed
-        if (!is_dir(base_path('node_modules'))) {
+        if (! is_dir(base_path('node_modules'))) {
             $this->info('📦 Installing npm packages...');
             if (Process::run('npm install')->failed()) {
                 $this->error('❌ Failed to install npm packages.');
+
                 return 1;
             }
         }
@@ -36,11 +39,13 @@ class DevSetupCommand extends Command
             $this->info('🔨 Building assets for production...');
             if (Process::run('npm run build')->failed()) {
                 $this->error('❌ Failed to build assets.');
+
                 return 1;
             }
             $this->info('✅ Assets built successfully!');
             $this->newLine();
             $this->info('You can now run: php artisan serve');
+
             return 0;
         }
 
@@ -63,6 +68,7 @@ class DevSetupCommand extends Command
     private function commandExists(string $command): bool
     {
         $result = Process::run("which $command")->successful();
+
         return $result || Process::run("where $command")->successful();
     }
 }

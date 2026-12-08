@@ -38,7 +38,7 @@ class WebPushSender
      *
      * @param  iterable<PushSubscription>  $subscriptions
      * @param  callable(PushSubscription): ?array  $payloadFor  null skips that subscription
-     * @return int  how many the push service accepted
+     * @return int how many the push service accepted
      */
     public function sendMany(iterable $subscriptions, callable $payloadFor): int
     {
@@ -48,8 +48,8 @@ class WebPushSender
 
         try {
             $webPush = new WebPush(['VAPID' => [
-                'subject'    => config('push.vapid.subject'),
-                'publicKey'  => config('push.vapid.public_key'),
+                'subject' => config('push.vapid.subject'),
+                'publicKey' => config('push.vapid.public_key'),
                 'privateKey' => config('push.vapid.private_key'),
             ]], ['TTL' => config('push.ttl')]);
 
@@ -92,7 +92,7 @@ class WebPushSender
                 if ($report->isSuccess()) {
                     $sent++;
                     $subscription?->forceFill([
-                        'failure_count'     => 0,
+                        'failure_count' => 0,
                         'last_delivered_at' => now(),
                     ])->save();
 
@@ -133,9 +133,9 @@ class WebPushSender
         try {
             $webPush->queueNotification(
                 Subscription::create([
-                    'endpoint'        => $subscription->endpoint,
-                    'publicKey'       => $subscription->p256dh_key,
-                    'authToken'       => $subscription->auth_token,
+                    'endpoint' => $subscription->endpoint,
+                    'publicKey' => $subscription->p256dh_key,
+                    'authToken' => $subscription->auth_token,
                     'contentEncoding' => $subscription->content_encoding ?: 'aes128gcm',
                 ]),
                 json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
@@ -145,7 +145,7 @@ class WebPushSender
         } catch (Throwable $e) {
             Log::warning('Web push could not queue a notification.', [
                 'subscription' => $subscription->id,
-                'error'        => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             return false;
@@ -153,7 +153,7 @@ class WebPushSender
     }
 
     /**
-     * @return bool  whether the subscription was removed
+     * @return bool whether the subscription was removed
      */
     protected function handleFailure(?PushSubscription $subscription, bool $expired, ?string $reason): bool
     {
@@ -179,7 +179,7 @@ class WebPushSender
 
         Log::info('Web push delivery failed.', [
             'subscription' => $subscription->id,
-            'reason'       => $reason,
+            'reason' => $reason,
         ]);
 
         return false;

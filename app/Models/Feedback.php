@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class Feedback extends Model
 {
@@ -17,19 +17,19 @@ class Feedback extends Model
     protected function casts(): array
     {
         return [
-            'rating'      => 'integer',
+            'rating' => 'integer',
             'is_reviewed' => 'boolean',
         ];
     }
 
     public static array $categories = [
-        'general'      => 'General',
+        'general' => 'General',
         'prayer-times' => 'Prayer Times',
-        'events'       => 'Events & Programs',
-        'facilities'   => 'Facilities',
-        'website'      => 'Website / App',
-        'suggestion'   => 'Suggestion / Idea',
-        'other'        => 'Other',
+        'events' => 'Events & Programs',
+        'facilities' => 'Facilities',
+        'website' => 'Website / App',
+        'suggestion' => 'Suggestion / Idea',
+        'other' => 'Other',
     ];
 
     public function scopeUnreviewed(Builder $query): void
@@ -53,6 +53,6 @@ class Feedback extends Model
             return '—';
         }
 
-        return str_repeat('★', $this->rating) . str_repeat('☆', 5 - $this->rating);
+        return str_repeat('★', $this->rating).str_repeat('☆', 5 - $this->rating);
     }
 }

@@ -10,7 +10,7 @@ class PrayerTimeGeneratorTest extends TestCase
 {
     public function test_it_generates_all_prayer_times_for_a_high_latitude_city(): void
     {
-        $generator = new PrayerTimeGenerator();
+        $generator = new PrayerTimeGenerator;
 
         $times = $generator->generateDay(CarbonImmutable::parse('2026-03-28'), [
             'latitude' => 62.6010,
@@ -33,7 +33,7 @@ class PrayerTimeGeneratorTest extends TestCase
 
     public function test_it_handles_high_latitude_summer_dates_without_missing_times(): void
     {
-        $generator = new PrayerTimeGenerator();
+        $generator = new PrayerTimeGenerator;
 
         $times = $generator->generateDay(CarbonImmutable::parse('2026-06-21'), [
             'latitude' => 62.6010,

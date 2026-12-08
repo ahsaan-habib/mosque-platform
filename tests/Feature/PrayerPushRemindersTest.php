@@ -20,8 +20,8 @@ class PrayerPushRemindersTest extends TestCase
         parent::setUp();
 
         config([
-            'mosque.timezone'   => 'UTC',
-            'push.vapid.public_key'  => 'BLmfnAnR9JHg_Jb9GW5HbJMS89vgiHkugD-9YDuDLVZdAkkfLfmocnsgcka4flGwMISh3m7K7m17dO118Cdcn_w',
+            'mosque.timezone' => 'UTC',
+            'push.vapid.public_key' => 'BLmfnAnR9JHg_Jb9GW5HbJMS89vgiHkugD-9YDuDLVZdAkkfLfmocnsgcka4flGwMISh3m7K7m17dO118Cdcn_w',
             'push.vapid.private_key' => 'LaPjBj45cQSZ473oohoPN1hOUFajIl_TsvQUlrsE--A',
         ]);
     }
@@ -54,24 +54,24 @@ class PrayerPushRemindersTest extends TestCase
     protected function timing(string $date = '2026-04-10'): PrayerTiming
     {
         return PrayerTiming::create([
-            'date'    => $date,
-            'fajr'    => '04:30:00',
+            'date' => $date,
+            'fajr' => '04:30:00',
             'sunrise' => '06:05:00',
-            'dhuhr'   => '13:00:00',
-            'asr'     => '16:45:00',
+            'dhuhr' => '13:00:00',
+            'asr' => '16:45:00',
             'maghrib' => '20:20:00',
-            'isha'    => '22:10:00',
+            'isha' => '22:10:00',
         ]);
     }
 
     protected function subscription(array $attributes = []): PushSubscription
     {
         return PushSubscription::create(array_merge([
-            'endpoint'        => 'https://push.example/'.uniqid(),
-            'p256dh_key'      => 'p256dh',
-            'auth_token'      => 'auth',
+            'endpoint' => 'https://push.example/'.uniqid(),
+            'p256dh_key' => 'p256dh',
+            'auth_token' => 'auth',
             'advance_minutes' => 15,
-            'prayer_filters'  => ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'],
+            'prayer_filters' => ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'],
         ], $attributes));
     }
 
@@ -80,7 +80,7 @@ class PrayerPushRemindersTest extends TestCase
         $this->timing();
         $this->subscription(['advance_minutes' => 15]);
 
-        $sender    = $this->stubSender();
+        $sender = $this->stubSender();
         $reminders = new PrayerReminders($sender);
 
         // Asr is 16:45, so a 15-minute reminder is owed at 16:30.
@@ -98,7 +98,7 @@ class PrayerPushRemindersTest extends TestCase
         $this->timing();
         $this->subscription(['advance_minutes' => 30]);
 
-        $sender    = $this->stubSender();
+        $sender = $this->stubSender();
         $reminders = new PrayerReminders($sender);
 
         // Nothing at the 15-minute mark…
@@ -116,10 +116,10 @@ class PrayerPushRemindersTest extends TestCase
         $this->timing();
         $this->subscription(['advance_minutes' => 15]);
 
-        $sender    = $this->stubSender();
+        $sender = $this->stubSender();
         $reminders = new PrayerReminders($sender);
 
-        $first  = $reminders->dispatch(CarbonImmutable::parse('2026-04-10 16:30:05', 'UTC'));
+        $first = $reminders->dispatch(CarbonImmutable::parse('2026-04-10 16:30:05', 'UTC'));
         $second = $reminders->dispatch(CarbonImmutable::parse('2026-04-10 16:30:50', 'UTC'));
 
         $this->assertSame(1, $first['due']);
@@ -166,7 +166,7 @@ class PrayerPushRemindersTest extends TestCase
         $this->timing()->update(['jumuah' => '13:30:00']);
         $this->subscription(['advance_minutes' => 15]);
 
-        $sender    = $this->stubSender();
+        $sender = $this->stubSender();
         $reminders = new PrayerReminders($sender);
 
         $this->assertSame(0, $reminders->dispatch(CarbonImmutable::parse('2026-04-10 12:45:10', 'UTC'))['due']);
@@ -183,7 +183,7 @@ class PrayerPushRemindersTest extends TestCase
         $this->timing();
         $this->subscription(['advance_minutes' => 0]);
 
-        $sender    = $this->stubSender();
+        $sender = $this->stubSender();
         $reminders = new PrayerReminders($sender);
 
         $result = $reminders->dispatch(CarbonImmutable::parse('2026-04-10 16:45:10', 'UTC'));
@@ -210,7 +210,7 @@ class PrayerPushRemindersTest extends TestCase
         $this->subscription(['endpoint' => 'https://push.example/a', 'advance_minutes' => 15]);
         $this->subscription(['endpoint' => 'https://push.example/b', 'advance_minutes' => 30]);
 
-        $sender    = $this->stubSender();
+        $sender = $this->stubSender();
         $reminders = new PrayerReminders($sender);
 
         $this->assertSame(1, $reminders->dispatch(CarbonImmutable::parse('2026-04-10 16:15:10', 'UTC'))['due']);

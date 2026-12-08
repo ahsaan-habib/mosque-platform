@@ -28,11 +28,11 @@ class BlogCategory extends Model
     {
         $base = Str::slug($name);
         $slug = $base;
-        $i    = 1;
+        $i = 1;
 
         while (
             static::where('slug', $slug)
-                ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
                 ->exists()
         ) {
             $slug = "{$base}-{$i}";
@@ -44,7 +44,7 @@ class BlogCategory extends Model
 
     public static function withPostCounts()
     {
-        return static::withCount(['posts' => fn($q) => $q->where('status', 'published')])
+        return static::withCount(['posts' => fn ($q) => $q->where('status', 'published')])
             ->orderBy('sort_order')
             ->orderBy('name');
     }

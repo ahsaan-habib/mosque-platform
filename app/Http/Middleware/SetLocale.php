@@ -24,7 +24,7 @@ class SetLocale
     public function handle(Request $request, Closure $next): Response
     {
         $supported = self::supportedLocales();
-        $default   = $supported[0];
+        $default = $supported[0];
 
         $locale = $request->session()->get(self::SESSION_KEY, config('app.locale', $default));
 

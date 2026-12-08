@@ -15,7 +15,7 @@ class PushSubscription extends Model
     protected function casts(): array
     {
         return [
-            'prayer_filters'  => 'array',
+            'prayer_filters' => 'array',
             'advance_minutes' => 'integer',
             'failure_count' => 'integer',
             'last_delivered_at' => 'datetime',

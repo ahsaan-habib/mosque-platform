@@ -19,7 +19,7 @@ class PageController extends Controller
 
     public function create()
     {
-        return view('admin.pages.form', ['page' => new Page()]);
+        return view('admin.pages.form', ['page' => new Page]);
     }
 
     public function store(Request $request)

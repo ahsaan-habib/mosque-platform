@@ -30,8 +30,8 @@ use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\SetLocale;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 // ── Public routes ─────────────────────────────────────────────────────────────
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -40,9 +40,9 @@ Route::get('/live-prayer-times', [HomeController::class, 'livePrayer'])->name('p
 Route::get('/live-board', [HomeController::class, 'livePrayerBoard'])->name('prayer.board');
 
 Route::post('/language', function (Request $request) {
-    $supported = \App\Http\Middleware\SetLocale::supportedLocales();
+    $supported = SetLocale::supportedLocales();
     $validated = $request->validate([
-        'locale' => ['required', 'in:' . implode(',', $supported)],
+        'locale' => ['required', 'in:'.implode(',', $supported)],
         'redirect_to' => ['nullable', 'string'],
     ]);
 

@@ -36,10 +36,10 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at'        => 'datetime',
-            'is_admin'                 => 'boolean',
-            'is_member'                => 'boolean',
-            'password'                 => 'hashed',
+            'email_verified_at' => 'datetime',
+            'is_admin' => 'boolean',
+            'is_member' => 'boolean',
+            'password' => 'hashed',
             'notification_preferences' => 'array',
         ];
     }
@@ -61,6 +61,7 @@ class User extends Authenticatable
 
         // Gravatar fallback
         $hash = md5(strtolower(trim($this->email)));
+
         return "https://www.gravatar.com/avatar/{$hash}?d=mp&s=200";
     }
 
@@ -72,15 +73,15 @@ class User extends Authenticatable
     public static function defaultNotificationPreferences(): array
     {
         return [
-            'enabled'         => false,
+            'enabled' => false,
             'advance_minutes' => (int) config('push.default_advance_minutes', 15),
-            'prayers'         => [
-                'fajr'    => true,
+            'prayers' => [
+                'fajr' => true,
                 'sunrise' => false,
-                'dhuhr'   => true,
-                'asr'     => true,
+                'dhuhr' => true,
+                'asr' => true,
                 'maghrib' => true,
-                'isha'    => true,
+                'isha' => true,
             ],
         ];
     }
@@ -88,7 +89,7 @@ class User extends Authenticatable
     public function getNotificationPrefsAttribute(): array
     {
         $defaults = self::defaultNotificationPreferences();
-        $stored   = $this->notification_preferences ?? [];
+        $stored = $this->notification_preferences ?? [];
 
         return array_replace_recursive($defaults, $stored);
     }

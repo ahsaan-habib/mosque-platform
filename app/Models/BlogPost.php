@@ -21,9 +21,9 @@ class BlogPost extends Model
     protected function casts(): array
     {
         return [
-            'is_featured'    => 'boolean',
+            'is_featured' => 'boolean',
             'allow_comments' => 'boolean',
-            'published_at'   => 'datetime',
+            'published_at' => 'datetime',
         ];
     }
 
@@ -83,28 +83,29 @@ class BlogPost extends Model
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
-            'draft'     => 'Draft',
-            'pending'   => 'Pending Review',
+            'draft' => 'Draft',
+            'pending' => 'Pending Review',
             'published' => 'Published',
-            'rejected'  => 'Rejected',
-            default     => ucfirst($this->status),
+            'rejected' => 'Rejected',
+            default => ucfirst($this->status),
         };
     }
 
     public function getStatusColorAttribute(): string
     {
         return match ($this->status) {
-            'draft'     => 'slate',
-            'pending'   => 'amber',
+            'draft' => 'slate',
+            'pending' => 'amber',
             'published' => 'emerald',
-            'rejected'  => 'rose',
-            default     => 'slate',
+            'rejected' => 'rose',
+            default => 'slate',
         };
     }
 
     public function getReadingTimeAttribute(): string
     {
         $mins = $this->reading_time_minutes ?: 1;
+
         return "{$mins} min read";
     }
 
@@ -116,6 +117,7 @@ class BlogPost extends Model
     public static function calcReadingTime(string $html): int
     {
         $words = str_word_count(strip_tags($html));
+
         return (int) max(1, ceil($words / 200));
     }
 
@@ -134,14 +136,14 @@ class BlogPost extends Model
     {
         $base = Str::slug($title);
         $slug = $base;
-        $i    = 1;
+        $i = 1;
 
         while (
             static::where('slug', $slug)
-                ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
                 ->exists()
         ) {
-            $slug = "{$base}-" . $i++;
+            $slug = "{$base}-".$i++;
         }
 
         return $slug;

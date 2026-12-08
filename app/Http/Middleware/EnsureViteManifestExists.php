@@ -11,14 +11,14 @@ class EnsureViteManifestExists
     public function handle(Request $request, Closure $next): Response
     {
         // Only check in local/development environments where this is likely to be an issue
-        if (!app()->isProduction() && !app()->runningInConsole()) {
+        if (! app()->isProduction() && ! app()->runningInConsole()) {
             $manifestPath = public_path('build/manifest.json');
 
-            if (!file_exists($manifestPath)) {
+            if (! file_exists($manifestPath)) {
                 // Check if Vite dev server is running
                 $viteServerRunning = $this->isViteServerRunning();
 
-                if (!$viteServerRunning) {
+                if (! $viteServerRunning) {
                     // Neither manifest nor dev server exists
                     return response(
                         $this->getHelpfulErrorPage(),
@@ -37,8 +37,10 @@ class EnsureViteManifestExists
         $connected = @fsockopen('127.0.0.1', 5173, $errno, $errstr, 1);
         if ($connected) {
             fclose($connected);
+
             return true;
         }
+
         return false;
     }
 

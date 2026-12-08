@@ -1,5 +1,6 @@
 <?php
 
+use App\Push\PrayerReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -23,6 +24,6 @@ Schedule::call(fn () => Artisan::call('push:prayer-reminders'))
     ->withoutOverlapping(5);
 
 // Delivery claims are a dedupe ledger, not history.
-Schedule::call(fn () => app(\App\Push\PrayerReminders::class)->pruneDeliveries())
+Schedule::call(fn () => app(PrayerReminders::class)->pruneDeliveries())
     ->dailyAt('03:20')
     ->name('push-deliveries-prune');

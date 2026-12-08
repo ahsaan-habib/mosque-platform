@@ -21,8 +21,8 @@ return [
     'vapid' => [
         // Contact for the push service if deliveries misbehave. Must be a
         // mailto: or https: URI — push services reject anything else.
-        'subject'     => env('VAPID_SUBJECT', 'mailto:'.env('MOSQUE_CONTACT_EMAIL', 'admin@mosque.local')),
-        'public_key'  => env('VAPID_PUBLIC_KEY'),
+        'subject' => env('VAPID_SUBJECT', 'mailto:'.env('MOSQUE_CONTACT_EMAIL', 'admin@mosque.local')),
+        'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),
     ],
 

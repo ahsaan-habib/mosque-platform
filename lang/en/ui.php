@@ -108,6 +108,11 @@ return [
         'notices_empty' => 'No notices published yet.',
         'events_empty' => 'Upcoming programs will be shared here soon.',
         'location_kicker' => 'Location',
+        'feedback_kicker' => 'Community Voice',
+        'feedback_title' => 'Share your feedback',
+        'feedback_copy' => 'Help us improve! Whether it is about prayer times, events, facilities, or the website, your voice matters to us.',
+        'give_feedback' => 'Give Feedback',
+        'join_community' => 'Join Community',
     ],
     'pages' => [
         'donate' => 'Donate',

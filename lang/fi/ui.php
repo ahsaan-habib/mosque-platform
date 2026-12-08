@@ -108,6 +108,11 @@ return [
         'notices_empty' => 'Ilmoituksia ei ole vielä julkaistu.',
         'events_empty' => 'Tulevia ohjelmia julkaistaan täällä pian.',
         'location_kicker' => 'Sijainti',
+        'feedback_kicker' => 'Yhteisön ääni',
+        'feedback_title' => 'Kerro palautteesi',
+        'feedback_copy' => 'Auta meitä kehittymään! Koskipa asia rukousaikoja, tapahtumia, tiloja tai verkkosivustoa, äänesi on meille tärkeä.',
+        'give_feedback' => 'Anna palautetta',
+        'join_community' => 'Liity yhteisöön',
     ],
     'pages' => [
         'donate' => 'Lahjoita',

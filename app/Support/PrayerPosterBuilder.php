@@ -73,6 +73,32 @@ class PrayerPosterBuilder
             ->all();
     }
 
+    /**
+     * A new template with the house colours, before anyone has edited it.
+     */
+    public static function blankTemplate(): PrayerPosterTemplate
+    {
+        return new PrayerPosterTemplate([
+            'start_date' => now()->startOfMonth(),
+            'end_date' => now()->endOfMonth(),
+            'header_background_color' => '#234034',
+            'header_text_color' => '#f8fafc',
+            'body_text_color' => '#1f2937',
+            'accent_text_color' => '#b45309',
+            'border_color' => '#cbd5d1',
+            'is_published' => false,
+            'text_colors' => [
+                'title' => '#1f2937',
+                'subtitle' => '#475569',
+                'location_text' => '#334155',
+                'date_text' => '#b45309',
+                'footer_text' => '#334155',
+            ],
+            'display_options' => self::defaultDisplayOptions(),
+            'columns' => self::defaultColumns(),
+        ]);
+    }
+
     public static function posterData(PrayerPosterTemplate $template): array
     {
         $textColors = array_merge([
@@ -95,8 +121,11 @@ class PrayerPosterBuilder
                 ->values();
         }
 
+        // whereDate, not whereBetween: SQLite keeps the date as "Y-m-d 00:00:00",
+        // which sorts after the plain end date and would drop the last day.
         $rows = PrayerTiming::query()
-            ->whereBetween('date', [$template->start_date->toDateString(), $template->end_date->toDateString()])
+            ->whereDate('date', '>=', $template->start_date->toDateString())
+            ->whereDate('date', '<=', $template->end_date->toDateString())
             ->orderBy('date')
             ->get();
 

@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\PrayerTiming;
 use App\Support\HijriMonths;
+use App\Support\RamadanPoster;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\Request;
 
 /**
  * The Ramadan page: when it starts, how far along it is, and suhoor and iftar
@@ -61,6 +63,22 @@ class RamadanController extends Controller
             'hasTimes' => $days->contains(fn ($d) => $d['iftar'] !== null),
             'today' => $today,
         ]);
+    }
+
+    /**
+     * The timetable as a poster SVG, for the preview and the PNG/PDF download:
+     * ?prayers=all for every prayer, otherwise suhoor and iftar only.
+     */
+    public function poster(Request $request, HijriMonths $months)
+    {
+        $today = CarbonImmutable::parse(CarbonImmutable::now(config('mosque.timezone'))->toDateString());
+        $payload = RamadanPoster::payload(self::season($months, $today), $request->query('prayers') === 'all');
+
+        abort_unless($payload, 404);
+
+        return response()
+            ->view('admin.prayer-posters.svg', $payload)
+            ->header('Content-Type', 'image/svg+xml; charset=UTF-8');
     }
 
     /**

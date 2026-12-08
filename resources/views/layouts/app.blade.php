@@ -57,8 +57,10 @@
                 <nav class="hidden items-center gap-3 text-sm lg:flex xl:gap-4">
                     <a class="nav-link" href="{{ route('home') }}">{{ __('ui.nav.home') }}</a>
                     <a class="nav-link" href="{{ route('prayer.live') }}">{{ __('ui.nav.prayer_times') }}</a>
+                    <a class="nav-link" href="{{ route('ramadan') }}">{{ __('ui.nav.ramadan') }}</a>
                     <a class="nav-link" href="{{ route('notices.index') }}">{{ __('ui.nav.notices') }}</a>
-                    <a class="nav-link" href="{{ route('announcements.index') }}">{{ __('ui.nav.announcements') }}</a>
+                    {{-- Too wide for the row below 1280px: it moves into More there. --}}
+                    <a class="nav-link hidden xl:inline" href="{{ route('announcements.index') }}">{{ __('ui.nav.announcements') }}</a>
                     <a class="nav-link" href="{{ route('events.index') }}">{{ __('ui.nav.events') }}</a>
                     <a class="nav-link" href="{{ route('gallery.index') }}">{{ __('ui.nav.gallery') }}</a>
 
@@ -73,12 +75,12 @@
                             </svg>
                         </button>
                         <div class="absolute left-0 top-full mt-2 w-44 rounded-2xl border border-slate-200 bg-white shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                            <a href="{{ route('ramadan') }}"
-                                class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded-t-2xl transition">
-                                ☾ {{ __('ui.nav.ramadan') }}
+                            <a href="{{ route('announcements.index') }}"
+                                class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded-t-2xl border-b border-slate-100 transition xl:hidden">
+                                {{ __('ui.nav.announcements') }}
                             </a>
                             <a href="{{ route('blog.index') }}"
-                                class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-t border-slate-100 transition">
+                                class="block px-5 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 xl:rounded-t-2xl transition">
                                 ✍ Blog
                             </a>
                             <a href="{{ route('feedback.create') }}"
@@ -167,12 +169,12 @@
                     <a class="mobile-menu__link" href="{{ route('home') }}">{{ __('ui.nav.home') }}</a>
                     <a class="mobile-menu__link"
                         href="{{ route('prayer.live') }}">{{ __('ui.nav.prayer_times') }}</a>
+                    <a class="mobile-menu__link" href="{{ route('ramadan') }}">{{ __('ui.nav.ramadan') }}</a>
                     <a class="mobile-menu__link" href="{{ route('notices.index') }}">{{ __('ui.nav.notices') }}</a>
                     <a class="mobile-menu__link"
                         href="{{ route('announcements.index') }}">{{ __('ui.nav.announcements') }}</a>
                     <a class="mobile-menu__link" href="{{ route('events.index') }}">{{ __('ui.nav.events') }}</a>
                     <a class="mobile-menu__link" href="{{ route('gallery.index') }}">{{ __('ui.nav.gallery') }}</a>
-                    <a class="mobile-menu__link" href="{{ route('ramadan') }}">{{ __('ui.nav.ramadan') }}</a>
                     <a class="mobile-menu__link" href="{{ route('blog.index') }}">Blog</a>
                     <a class="mobile-menu__link" href="{{ route('feedback.create') }}">Feedback</a>
                     <a class="mobile-menu__link mobile-menu__link--donate"

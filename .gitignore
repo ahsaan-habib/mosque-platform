@@ -27,10 +27,10 @@ Thumbs.db
 # All environment variants — only .env.example is committed
 .env.*
 !.env.example
-".env live"
-".env live 2"
-".env dev"
-".env live*"
+.env *
+
+# Uploads written to public/ on hosts without storage:link (PUBLIC_DISK_ROOT)
+/public/uploads/
 
 # Uploaded user files (contain mosque-specific media)
 /storage/app/public/*

@@ -36,7 +36,9 @@ class PrayerTimeGenerator
             - 0.002697 * cos(3 * $gamma)
             + 0.00148 * sin(3 * $gamma);
 
-        $timezoneOffsetMinutes = CarbonImmutable::parse($date->toDateString(), $timezone)->offset / 60;
+        // The offset at local noon: clocks change at 03:00/04:00, so midnight
+        // would put the whole changeover day an hour out.
+        $timezoneOffsetMinutes = CarbonImmutable::parse($date->toDateString().' 12:00', $timezone)->offset / 60;
         $solarNoon = 720 - (4 * $longitude) - $equationOfTime + $timezoneOffsetMinutes;
 
         $sunriseAngle = $this->hourAngle($latitude, $declination, -0.833);

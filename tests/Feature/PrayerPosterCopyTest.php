@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\HijriMonthStart;
 use App\Models\PrayerPosterTemplate;
 use App\Models\User;
 use App\Support\PrayerPosterBuilder;
@@ -57,6 +58,10 @@ class PrayerPosterCopyTest extends TestCase
 
     public function test_a_copy_carries_the_labels_and_the_theme_choices(): void
     {
+        // With no saved Hijri month start in the new month the subtitle is
+        // copied as written (HijriMonthStartsTest covers the generated line).
+        HijriMonthStart::query()->delete();
+
         $copy = $this->template()->copyForNextPeriod();
 
         $this->assertSame('Prayer Timetable', $copy->title);

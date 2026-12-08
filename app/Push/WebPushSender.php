@@ -82,6 +82,8 @@ class WebPushSender
         }
 
         $sent = 0;
+        $failed = 0;
+        $removed = 0;
 
         try {
             foreach ($webPush->flush() as $report) {
@@ -97,11 +99,17 @@ class WebPushSender
                     continue;
                 }
 
-                $this->handleFailure($subscription, $report->isSubscriptionExpired(), $report->getReason());
+                if ($this->handleFailure($subscription, $report->isSubscriptionExpired(), $report->getReason())) {
+                    $removed++;
+                } else {
+                    $failed++;
+                }
             }
         } catch (Throwable $e) {
             Log::warning('Web push flush failed.', ['error' => $e->getMessage()]);
         }
+
+        PushStats::record($sent, $failed, $removed);
 
         return $sent;
     }
@@ -144,10 +152,13 @@ class WebPushSender
         }
     }
 
-    protected function handleFailure(?PushSubscription $subscription, bool $expired, ?string $reason): void
+    /**
+     * @return bool  whether the subscription was removed
+     */
+    protected function handleFailure(?PushSubscription $subscription, bool $expired, ?string $reason): bool
     {
         if (! $subscription) {
-            return;
+            return false;
         }
 
         // 404/410 is the push service saying the endpoint is gone for good.
@@ -155,7 +166,7 @@ class WebPushSender
         if ($expired) {
             $subscription->delete();
 
-            return;
+            return true;
         }
 
         $subscription->increment('failure_count');
@@ -163,12 +174,14 @@ class WebPushSender
         if ($subscription->failure_count >= (int) config('push.max_failures')) {
             $subscription->delete();
 
-            return;
+            return true;
         }
 
         Log::info('Web push delivery failed.', [
             'subscription' => $subscription->id,
             'reason'       => $reason,
         ]);
+
+        return false;
     }
 }

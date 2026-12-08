@@ -47,6 +47,27 @@
             padding: 24px;
         }
 
+        /* A 420px side panel left a phone no room for the poster and pushed the
+           page sideways; narrow screens stack the controls above the canvas. */
+        @media (max-width: 899px) {
+            .shell {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .controls {
+                position: static;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+                padding: 16px;
+            }
+
+            .canvas-side {
+                padding: 16px;
+                overflow-x: auto;
+            }
+        }
+
         .toolbar {
             display: flex;
             flex-wrap: wrap;

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Push\PrayerReminders;
+use App\Push\PushStats;
 use App\Push\WebPushSender;
 use Illuminate\Console\Command;
 
@@ -14,6 +15,10 @@ class SendPrayerRemindersCommand extends Command
 
     public function handle(PrayerReminders $reminders): int
     {
+        // Before anything can return early: the admin page reads this to tell
+        // whether cron is running at all.
+        PushStats::heartbeat();
+
         if (! WebPushSender::configured()) {
             $this->warn('No VAPID key pair configured — run: php artisan push:vapid-keys --write');
 

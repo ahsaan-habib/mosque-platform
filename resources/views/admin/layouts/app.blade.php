@@ -18,6 +18,15 @@
                     <p class="mt-1 text-xs text-slate-500">{{ auth()->user()?->name }}</p>
                 </a>
 
+                {{-- On a phone the full menu pushed every page's content (and its
+                     buttons) a whole screen down; below lg it folds behind a toggle. --}}
+                <input type="checkbox" id="admin-menu-toggle" class="peer sr-only">
+                <label for="admin-menu-toggle"
+                    class="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-full border border-emerald-900/10 px-4 py-3 text-sm font-medium text-slate-700 lg:hidden">
+                    ☰ Menu
+                </label>
+
+                <div class="hidden peer-checked:block lg:block">
                 <nav class="mt-6 space-y-1 text-sm">
                     {{-- Dashboard --}}
                     <a class="admin-link" href="{{ route('admin.dashboard') }}">
@@ -53,7 +62,9 @@
                     {{-- Prayer --}}
                     <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-[0.35em] text-slate-400">Prayer</p>
                     <a class="admin-link" href="{{ route('admin.prayer-timings.index') }}">🕌 Prayer Timings</a>
+                    <a class="admin-link" href="{{ route('admin.hijri-months.index') }}">🌙 Hijri Months</a>
                     <a class="admin-link" href="{{ route('admin.prayer-posters.index') }}">🖨 Prayer Posters</a>
+                    <a class="admin-link" href="{{ route('admin.notifications.index') }}">🔔 Push Notifications</a>
 
                     {{-- Community --}}
                     <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-[0.35em] text-slate-400">Community</p>
@@ -78,6 +89,7 @@
                         Sign Out
                     </button>
                 </form>
+                </div>
             </aside>
 
             <main class="p-6 md:p-10 min-w-0">

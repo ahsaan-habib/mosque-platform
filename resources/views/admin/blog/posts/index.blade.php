@@ -61,7 +61,7 @@
     @if ($posts->isEmpty())
         <div class="glass-card p-10 text-center text-slate-500">No posts found for this filter.</div>
     @else
-        <div class="glass-card overflow-hidden">
+        <div class="glass-card overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="border-b border-slate-100 bg-slate-50/60">
                     <tr>
@@ -71,7 +71,7 @@
                         <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Category</th>
                         <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
                         <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Date</th>
-                        <th class="px-5 py-3"></th>
+                        <th class="admin-actions-cell px-5 py-3"></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -112,7 +112,7 @@
                             <td class="px-5 py-3 text-slate-400 whitespace-nowrap text-xs">
                                 {{ ($post->published_at ?? $post->updated_at)->format('d M Y') }}
                             </td>
-                            <td class="px-5 py-3 text-right">
+                            <td class="admin-actions-cell px-5 py-3">
                                 <a href="{{ route('admin.blog.posts.show', $post) }}"
                                     class="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50 transition">
                                     Manage

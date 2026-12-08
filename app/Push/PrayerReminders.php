@@ -194,7 +194,7 @@ class PrayerReminders
      * `prayer_filters` may be a list of prayer keys or a keyed map of booleans;
      * both shapes have been written by the browser, so both are read.
      */
-    protected function wantedPrayers(PushSubscription $subscription): array
+    public function wantedPrayers(PushSubscription $subscription): array
     {
         $filters = $subscription->prayer_filters;
         $prayers = (array) config('push.prayers');

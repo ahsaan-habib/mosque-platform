@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 class HijriCalendar
@@ -62,6 +63,27 @@ class HijriCalendar
         $jd = self::hijriToJulianDay($year, $month, $day) + $days;
 
         return self::fromJulianDay($jd, $monthNames);
+    }
+
+    /**
+     * The Gregorian date of a Hijri date by the arithmetic calendar: an
+     * estimate, since the real month start follows the announced moon sighting.
+     */
+    public static function toGregorian(int $year, int $month, int $day): CarbonImmutable
+    {
+        // Julian day to Gregorian (Fliegel & Van Flandern).
+        $l = self::hijriToJulianDay($year, $month, $day) + 68569;
+        $n = intdiv(4 * $l, 146097);
+        $l -= intdiv(146097 * $n + 3, 4);
+        $i = intdiv(4000 * ($l + 1), 1461001);
+        $l = $l - intdiv(1461 * $i, 4) + 31;
+        $j = intdiv(80 * $l, 2447);
+        $d = $l - intdiv(2447 * $j, 80);
+        $l = intdiv($j, 11);
+        $m = $j + 2 - 12 * $l;
+        $y = 100 * ($n - 49) + $i + $l;
+
+        return CarbonImmutable::create($y, $m, $d)->startOfDay();
     }
 
     public static function formatLabel(int|string|null $day, ?string $monthName, int|string|null $year): string

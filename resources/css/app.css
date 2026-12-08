@@ -986,8 +986,10 @@
         background: #065f46;
     }
 
+    /* Scrolls sideways rather than clipping: a hidden overflow cut the action
+       column (Edit, View, Publish…) off on phones and narrow windows. */
     .admin-table-wrap {
-        overflow: hidden;
+        overflow-x: auto;
         border-radius: 1.8rem;
         border: 1px solid rgba(6, 95, 70, 0.08);
         background: white;
@@ -1015,6 +1017,19 @@
 
     .admin-inline-link {
         color: #047857;
+    }
+
+    /* The column holding a row's buttons stays pinned to the right edge while
+       the rest of a wide table scrolls under it, so the actions are on screen
+       at every width without the admin having to find a sideways scroll. */
+    .admin-actions-cell {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        white-space: nowrap;
+        text-align: right;
+        background: #fff;
+        box-shadow: -10px 0 12px -10px rgba(15, 23, 42, 0.18);
     }
 
     .prayer-actions {

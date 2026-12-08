@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\HijriMonths;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Throwable;
 
 class PrayerPosterTemplate extends Model
 {
@@ -85,6 +87,14 @@ class PrayerPosterTemplate extends Model
 
         $copy->start_date = $start;
         $copy->end_date = $end;
+
+        // "Rajab ends 01.08 – Shaaban begins 01.09" comes from the saved Hijri
+        // month starts; without one in the new period the old wording stays.
+        try {
+            $copy->subtitle = (new HijriMonths)->changeCaption($start, $end) ?? $copy->subtitle;
+        } catch (Throwable) {
+            // No month-start table yet (not migrated): keep the copied subtitle.
+        }
 
         // A draft, always. A copy that published itself would replace the
         // poster on the homepage with a month of empty rows.

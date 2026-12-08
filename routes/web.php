@@ -9,10 +9,12 @@ use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\GalleryPhotoController as AdminGalleryPhotoController;
+use App\Http\Controllers\Admin\HijriMonthController as AdminHijriMonthController;
 use App\Http\Controllers\Admin\NoticeController as AdminNoticeController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PrayerPosterTemplateController as AdminPrayerPosterTemplateController;
 use App\Http\Controllers\Admin\PrayerTimingController as AdminPrayerTimingController;
+use App\Http\Controllers\Admin\PushNotificationController as AdminPushNotificationController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AnnouncementController;
@@ -150,6 +152,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/settings', [SiteSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SiteSettingController::class, 'update'])->name('settings.update');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+        Route::get('notifications', [AdminPushNotificationController::class, 'index'])->name('notifications.index');
+        Route::get('hijri-months', [AdminHijriMonthController::class, 'index'])->name('hijri-months.index');
+        Route::put('hijri-months', [AdminHijriMonthController::class, 'update'])->name('hijri-months.update');
 
         // Feedback management
         Route::get('feedback', [AdminFeedbackController::class, 'index'])->name('feedback.index');

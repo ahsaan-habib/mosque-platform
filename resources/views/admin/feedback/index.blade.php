@@ -64,7 +64,7 @@
     @if ($feedbacks->isEmpty())
         <div class="glass-card p-8 text-center text-slate-500">No feedback yet in this view.</div>
     @else
-        <div class="glass-card overflow-hidden">
+        <div class="glass-card overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="border-b border-slate-100 bg-slate-50/60">
                     <tr>
@@ -74,7 +74,7 @@
                         <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Preview</th>
                         <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Date</th>
                         <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
-                        <th class="px-5 py-3"></th>
+                        <th class="admin-actions-cell px-5 py-3"></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -103,7 +103,7 @@
                                     <span class="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">New</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-4 text-right">
+                            <td class="admin-actions-cell px-5 py-4">
                                 <a href="{{ route('admin.feedback.show', $fb) }}"
                                     class="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-50">
                                     View

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PrayerTiming;
 use App\Support\HijriCalendar;
+use App\Support\HijriMonths;
 use App\Support\PrayerTimeGenerator;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -94,13 +95,17 @@ class PrayerTimingController extends Controller
         $updated = 0;
         $skipped = 0;
 
-        DB::transaction(function () use ($year, $settings, $preserveManual, &$created, &$updated, &$skipped) {
+        // Hijri dates follow the month starts saved under Hijri Months; the
+        // arithmetic calendar only fills in where none has been entered.
+        $hijriMonths = new HijriMonths;
+
+        DB::transaction(function () use ($year, $settings, $preserveManual, $hijriMonths, &$created, &$updated, &$skipped) {
             $date = CarbonImmutable::create($year, 1, 1);
             $end = $date->endOfYear();
 
             while ($date->lte($end)) {
                 $generatedTimes = $this->generator->generateDay($date, $settings);
-                $hijri = HijriCalendar::fromGregorian($date);
+                $hijri = $hijriMonths->resolve($date);
                 $existing = PrayerTiming::query()->whereDate('date', $date->toDateString())->first();
 
                 if ($existing && $preserveManual && $existing->is_manual_override) {

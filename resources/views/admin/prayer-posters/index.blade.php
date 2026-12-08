@@ -21,7 +21,7 @@
                     <th>Date Range</th>
                     <th>Title</th>
                     <th>Status</th>
-                    <th></th>
+                    <th class="admin-actions-cell"></th>
                 </tr>
             </thead>
             <tbody>
@@ -43,8 +43,8 @@
                                 </button>
                             </form>
                         </td>
-                        <td class="text-right">
-                            <div class="flex flex-wrap justify-end gap-3">
+                        <td class="admin-actions-cell">
+                            <div class="flex flex-col items-end gap-2 xl:flex-row xl:gap-3">
                                 <a href="{{ route('admin.prayer-posters.preview', $template) }}" class="admin-inline-link">Open Canvas</a>
                                 {{-- Next month in one press: the wording, columns and
                                      colours come across, the dates move on a month. --}}

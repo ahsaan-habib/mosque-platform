@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PrayerTiming;
 use App\Models\PrayerPosterTemplate;
+use App\Models\PrayerTiming;
 use App\Support\PrayerPosterBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -381,6 +381,7 @@ class PrayerPosterTemplateController extends Controller
 
             if (in_array($field, ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha', 'jumuah'], true)) {
                 $sanitized[$field] = $value ?: null;
+
                 continue;
             }
 

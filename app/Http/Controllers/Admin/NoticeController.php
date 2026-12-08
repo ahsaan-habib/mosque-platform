@@ -18,7 +18,7 @@ class NoticeController extends Controller
 
     public function create()
     {
-        return view('admin.notices.form', ['notice' => new Notice()]);
+        return view('admin.notices.form', ['notice' => new Notice]);
     }
 
     public function store(Request $request)

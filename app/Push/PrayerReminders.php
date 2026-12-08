@@ -18,9 +18,7 @@ use Illuminate\Support\Facades\Lang;
  */
 class PrayerReminders
 {
-    public function __construct(protected WebPushSender $sender)
-    {
-    }
+    public function __construct(protected WebPushSender $sender) {}
 
     /**
      * @return array{sent: int, due: int}
@@ -118,10 +116,10 @@ class PrayerReminders
 
                 $moments->push([
                     'prayer' => $prayer,
-                    'date'   => $date,
+                    'date' => $date,
                     'jumuah' => $prayer === 'dhuhr' && filled($timing->jumuah) && $timing->date?->isFriday(),
-                    'clock'  => substr((string) $time, 0, 5),
-                    'at'     => CarbonImmutable::parse($date.' '.substr((string) $time, 0, 8), config('mosque.timezone')),
+                    'clock' => substr((string) $time, 0, 5),
+                    'at' => CarbonImmutable::parse($date.' '.substr((string) $time, 0, 8), config('mosque.timezone')),
                 ]);
             }
         }
@@ -135,8 +133,8 @@ class PrayerReminders
     protected function dueReminder(PushSubscription $subscription, Collection $moments, CarbonImmutable $now): ?array
     {
         $advance = $this->advanceMinutes($subscription);
-        $window  = max(1, (int) config('push.window_minutes'));
-        $wanted  = $this->wantedPrayers($subscription);
+        $window = max(1, (int) config('push.window_minutes'));
+        $wanted = $this->wantedPrayers($subscription);
 
         foreach ($moments as $moment) {
             if (! in_array($moment['prayer'], $wanted, true)) {
@@ -153,7 +151,7 @@ class PrayerReminders
 
             return [
                 'dedupe_key' => $moment['date'].':'.$moment['prayer'].':'.$advance,
-                'payload'    => $this->payload($moment, $advance, $subscription),
+                'payload' => $this->payload($moment, $advance, $subscription),
             ];
         }
 
@@ -175,17 +173,17 @@ class PrayerReminders
 
         return [
             'title' => Lang::get('ui.push.title', ['mosque' => config('mosque.name')], $locale),
-            'body'  => $body,
-            'tag'   => 'prayer-'.$moment['prayer'],
-            'url'   => route('prayer.live'),
-            'icon'  => '/branding/mosque-logo.png',
+            'body' => $body,
+            'tag' => 'prayer-'.$moment['prayer'],
+            'url' => route('prayer.live'),
+            'icon' => '/branding/mosque-logo.png',
         ];
     }
 
     protected function advanceMinutes(PushSubscription $subscription): int
     {
-        $advance  = (int) ($subscription->advance_minutes ?? config('push.default_advance_minutes'));
-        $choices  = (array) config('push.advance_choices');
+        $advance = (int) ($subscription->advance_minutes ?? config('push.default_advance_minutes'));
+        $choices = (array) config('push.advance_choices');
 
         return in_array($advance, $choices, true) ? $advance : (int) config('push.default_advance_minutes');
     }
@@ -223,8 +221,8 @@ class PrayerReminders
         try {
             return DB::table('push_deliveries')->insertOrIgnore([
                 'push_subscription_id' => $subscription->id,
-                'dedupe_key'           => $dedupeKey,
-                'created_at'           => now(),
+                'dedupe_key' => $dedupeKey,
+                'created_at' => now(),
             ]) === 1;
         } catch (\Throwable) {
             return false;

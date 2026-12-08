@@ -16,10 +16,11 @@ class FeedbackController extends Controller
     public function store(Request $request)
     {
         // Rate-limit: 3 submissions per IP per hour
-        $key = 'feedback:' . $request->ip();
+        $key = 'feedback:'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 3)) {
             $seconds = RateLimiter::availableIn($key);
+
             return back()->withErrors([
                 'message' => "You've sent too many messages. Please wait {$seconds} seconds before trying again.",
             ])->withInput();
@@ -28,16 +29,16 @@ class FeedbackController extends Controller
         RateLimiter::hit($key, 3600);
 
         $data = $request->validate([
-            'name'     => ['required', 'string', 'max:100'],
-            'email'    => ['nullable', 'email', 'max:255'],
-            'phone'    => ['nullable', 'string', 'max:30'],
-            'rating'   => ['nullable', 'integer', 'min:1', 'max:5'],
-            'category' => ['required', 'string', 'in:' . implode(',', array_keys(Feedback::$categories))],
-            'message'  => ['required', 'string', 'min:10', 'max:2000'],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'rating' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'category' => ['required', 'string', 'in:'.implode(',', array_keys(Feedback::$categories))],
+            'message' => ['required', 'string', 'min:10', 'max:2000'],
         ]);
 
         Feedback::query()->create(array_merge($data, [
-            'locale'     => app()->getLocale(),
+            'locale' => app()->getLocale(),
             'ip_address' => $request->ip(),
         ]));
 

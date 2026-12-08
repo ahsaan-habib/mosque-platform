@@ -50,9 +50,9 @@ return [
         'at' => 'at',
     ],
     'push' => [
-        'title'  => '🕌 :mosque',
+        'title' => '🕌 :mosque',
         'before' => ':prayer begins in :minutes minutes — :time',
-        'now'    => 'It is time for :prayer — :time',
+        'now' => 'It is time for :prayer — :time',
     ],
     'prayer' => [
         'title' => 'Prayer Times',

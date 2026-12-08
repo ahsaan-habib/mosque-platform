@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
@@ -18,13 +20,13 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $data = $request->validate([
-            'name'               => ['required', 'string', 'max:100'],
-            'phone'              => ['nullable', 'string', 'max:30'],
-            'bio'                => ['nullable', 'string', 'max:500'],
-            'timezone'           => ['nullable', 'string', 'max:60'],
+            'name' => ['required', 'string', 'max:100'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'bio' => ['nullable', 'string', 'max:500'],
+            'timezone' => ['nullable', 'string', 'max:60'],
             'preferred_language' => ['nullable', 'string', 'max:10'],
-            'avatar'             => ['nullable', 'image', 'max:2048'],
-            'remove_avatar'      => ['nullable', 'boolean'],
+            'avatar' => ['nullable', 'image', 'max:2048'],
+            'remove_avatar' => ['nullable', 'boolean'],
         ]);
 
         // Handle avatar
@@ -49,7 +51,7 @@ class ProfileController extends Controller
     {
         $data = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password'         => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
         $request->user()->update(['password' => $data['password']]);
@@ -60,27 +62,27 @@ class ProfileController extends Controller
     public function updateNotifications(Request $request)
     {
         $request->validate([
-            'enabled'                  => ['nullable', 'boolean'],
-            'advance_minutes'          => ['nullable', 'integer', \Illuminate\Validation\Rule::in((array) config('push.advance_choices'))],
-            'prayers'                  => ['nullable', 'array'],
-            'prayers.fajr'             => ['nullable', 'boolean'],
-            'prayers.sunrise'          => ['nullable', 'boolean'],
-            'prayers.dhuhr'            => ['nullable', 'boolean'],
-            'prayers.asr'              => ['nullable', 'boolean'],
-            'prayers.maghrib'          => ['nullable', 'boolean'],
-            'prayers.isha'             => ['nullable', 'boolean'],
+            'enabled' => ['nullable', 'boolean'],
+            'advance_minutes' => ['nullable', 'integer', Rule::in((array) config('push.advance_choices'))],
+            'prayers' => ['nullable', 'array'],
+            'prayers.fajr' => ['nullable', 'boolean'],
+            'prayers.sunrise' => ['nullable', 'boolean'],
+            'prayers.dhuhr' => ['nullable', 'boolean'],
+            'prayers.asr' => ['nullable', 'boolean'],
+            'prayers.maghrib' => ['nullable', 'boolean'],
+            'prayers.isha' => ['nullable', 'boolean'],
         ]);
 
         $prefs = [
-            'enabled'         => $request->boolean('enabled'),
+            'enabled' => $request->boolean('enabled'),
             'advance_minutes' => $this->advanceMinutes($request->input('advance_minutes')),
-            'prayers'         => [
-                'fajr'    => $request->boolean('prayers.fajr'),
+            'prayers' => [
+                'fajr' => $request->boolean('prayers.fajr'),
                 'sunrise' => $request->boolean('prayers.sunrise'),
-                'dhuhr'   => $request->boolean('prayers.dhuhr'),
-                'asr'     => $request->boolean('prayers.asr'),
+                'dhuhr' => $request->boolean('prayers.dhuhr'),
+                'asr' => $request->boolean('prayers.asr'),
                 'maghrib' => $request->boolean('prayers.maghrib'),
-                'isha'    => $request->boolean('prayers.isha'),
+                'isha' => $request->boolean('prayers.isha'),
             ],
         ];
 
@@ -96,7 +98,7 @@ class ProfileController extends Controller
     protected function advanceMinutes(mixed $value): int
     {
         $choices = (array) config('push.advance_choices');
-        $value   = is_numeric($value) ? (int) $value : null;
+        $value = is_numeric($value) ? (int) $value : null;
 
         return in_array($value, $choices, true)
             ? $value
@@ -109,7 +111,7 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        \Illuminate\Support\Facades\Auth::logout();
+        Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

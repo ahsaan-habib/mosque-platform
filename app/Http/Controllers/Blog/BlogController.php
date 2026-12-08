@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Blog;
 
 use App\Http\Controllers\Controller;
 use App\Models\BlogCategory;
-use App\Models\BlogComment;
 use App\Models\BlogPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -13,25 +12,25 @@ class BlogController extends Controller
 {
     public function index(Request $request)
     {
-        $search     = $request->get('q');
+        $search = $request->get('q');
         $categoryId = $request->get('category');
 
         $posts = BlogPost::query()
             ->published()
             ->with(['user', 'category'])
-            ->withCount(['comments' => fn($q) => $q->where('is_approved', true)])
-            ->when($search, fn($q) => $q->where(function ($q) use ($search) {
+            ->withCount(['comments' => fn ($q) => $q->where('is_approved', true)])
+            ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('excerpt', 'like', "%{$search}%");
+                    ->orWhere('excerpt', 'like', "%{$search}%");
             }))
-            ->when($categoryId, fn($q) => $q->where('blog_category_id', $categoryId))
+            ->when($categoryId, fn ($q) => $q->where('blog_category_id', $categoryId))
             ->orderByDesc('is_featured')
             ->orderByDesc('published_at')
             ->paginate(9)
             ->withQueryString();
 
         $categories = BlogCategory::withPostCounts()->get();
-        $featured   = BlogPost::query()->published()->featured()->with('user', 'category')->latest('published_at')->first();
+        $featured = BlogPost::query()->published()->featured()->with('user', 'category')->latest('published_at')->first();
 
         return view('blog.index', compact('posts', 'categories', 'search', 'categoryId', 'featured'));
     }
@@ -47,7 +46,7 @@ class BlogController extends Controller
         $related = BlogPost::query()
             ->published()
             ->where('id', '!=', $post->id)
-            ->when($post->blog_category_id, fn($q) => $q->where('blog_category_id', $post->blog_category_id))
+            ->when($post->blog_category_id, fn ($q) => $q->where('blog_category_id', $post->blog_category_id))
             ->with('user', 'category')
             ->latest('published_at')
             ->take(3)
@@ -74,7 +73,7 @@ class BlogController extends Controller
             ->published()
             ->where('blog_category_id', $category->id)
             ->with(['user', 'category'])
-            ->withCount(['comments' => fn($q) => $q->where('is_approved', true)])
+            ->withCount(['comments' => fn ($q) => $q->where('is_approved', true)])
             ->orderByDesc('published_at')
             ->paginate(9);
 
@@ -87,25 +86,25 @@ class BlogController extends Controller
             abort(403);
         }
 
-        $key = 'blog-comment:' . $request->ip();
+        $key = 'blog-comment:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withErrors(['comment' => 'Too many comments. Please wait a while.'])->withInput();
         }
         RateLimiter::hit($key, 600);
 
         $data = $request->validate([
-            'author_name'  => ['required', 'string', 'max:80'],
+            'author_name' => ['required', 'string', 'max:80'],
             'author_email' => ['nullable', 'email', 'max:255'],
-            'content'      => ['required', 'string', 'min:3', 'max:1000'],
-            'parent_id'    => ['nullable', 'exists:blog_comments,id'],
+            'content' => ['required', 'string', 'min:3', 'max:1000'],
+            'parent_id' => ['nullable', 'exists:blog_comments,id'],
         ]);
 
         // If logged in user, override name/email
         if ($user = $request->user()) {
-            $data['author_name']  = $user->name;
+            $data['author_name'] = $user->name;
             $data['author_email'] = $user->email;
-            $data['user_id']      = $user->id;
-            $data['is_approved']  = true; // auto-approve logged-in users
+            $data['user_id'] = $user->id;
+            $data['is_approved'] = true; // auto-approve logged-in users
         } else {
             $data['is_approved'] = false;
         }

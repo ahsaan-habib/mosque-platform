@@ -49,11 +49,12 @@ class PrayerTimingSeeder extends Seeder
         if (! is_file($workbookPath)) {
             $this->command?->info('PrayerTimingSeeder: prayer_times.xlsx not found — skipping prayer time import.');
             $this->command?->info('Place your Excel workbook at database/seeders/prayer_times.xlsx to seed prayer times.');
+
             return;
         }
 
         $spreadsheet = IOFactory::load($workbookPath);
-        $targetYear  = env('PRAYER_SEED_YEAR');
+        $targetYear = env('PRAYER_SEED_YEAR');
 
         foreach ($spreadsheet->getSheetNames() as $sheetName) {
             // Only process sheets named as 4-digit years
@@ -65,7 +66,7 @@ class PrayerTimingSeeder extends Seeder
                 continue;
             }
 
-            $year  = (int) $sheetName;
+            $year = (int) $sheetName;
             $sheet = $spreadsheet->getSheetByName($sheetName);
 
             if (! $sheet) {
@@ -73,9 +74,9 @@ class PrayerTimingSeeder extends Seeder
             }
 
             $imported = 0;
-            $skipped  = 0;
+            $skipped = 0;
 
-            $rows    = $sheet->toArray(null, true, true, true);
+            $rows = $sheet->toArray(null, true, true, true);
             $headers = collect(array_shift($rows))
                 ->mapWithKeys(fn ($value, $column) => [strtolower(trim((string) $value)) => $column]);
 
@@ -88,27 +89,28 @@ class PrayerTimingSeeder extends Seeder
 
                 if (PrayerTiming::query()->whereDate('date', $date)->exists()) {
                     $skipped++;
+
                     continue;
                 }
 
                 $payload = [
-                    'date'              => $date,
-                    'day_label'         => $this->normalizeString($row[$headers['day_label'] ?? 'B'] ?? null),
-                    'hijri_year'        => $this->normalizeInteger($row[$headers['hijri_year'] ?? 'C'] ?? null),
-                    'hijri_month'       => $this->normalizeInteger($row[$headers['hijri_month'] ?? 'D'] ?? null),
-                    'hijri_day'         => $this->normalizeInteger($row[$headers['hijri_day'] ?? 'E'] ?? null),
-                    'hijri_month_name'  => $this->normalizeString($row[$headers['hijri_month_name'] ?? 'F'] ?? null),
-                    'generated_year'    => $this->normalizeInteger($row[$headers['generated_year'] ?? 'G'] ?? null) ?: $year,
-                    'hijri_label'       => $this->normalizeString($row[$headers['hijri_label'] ?? 'H'] ?? null),
-                    'fajr'              => $this->normalizeTime($row[$headers['fajr'] ?? 'I'] ?? null),
-                    'sunrise'           => $this->normalizeTime($row[$headers['sunrise'] ?? 'J'] ?? null),
-                    'dhuhr'             => $this->normalizeTime($row[$headers['dhuhr'] ?? 'K'] ?? null),
-                    'asr'               => $this->normalizeTime($row[$headers['asr'] ?? 'L'] ?? null),
-                    'maghrib'           => $this->normalizeTime($row[$headers['maghrib'] ?? 'M'] ?? null),
-                    'isha'              => $this->normalizeTime($row[$headers['isha'] ?? 'N'] ?? null),
-                    'special_label'     => $this->normalizeString($row[$headers['special_label'] ?? 'O'] ?? null),
-                    'notes'             => $this->normalizeString($row[$headers['notes'] ?? 'P'] ?? null),
-                    'jumuah'            => $this->normalizeTime($row[$headers['jumuah'] ?? 'Q'] ?? null),
+                    'date' => $date,
+                    'day_label' => $this->normalizeString($row[$headers['day_label'] ?? 'B'] ?? null),
+                    'hijri_year' => $this->normalizeInteger($row[$headers['hijri_year'] ?? 'C'] ?? null),
+                    'hijri_month' => $this->normalizeInteger($row[$headers['hijri_month'] ?? 'D'] ?? null),
+                    'hijri_day' => $this->normalizeInteger($row[$headers['hijri_day'] ?? 'E'] ?? null),
+                    'hijri_month_name' => $this->normalizeString($row[$headers['hijri_month_name'] ?? 'F'] ?? null),
+                    'generated_year' => $this->normalizeInteger($row[$headers['generated_year'] ?? 'G'] ?? null) ?: $year,
+                    'hijri_label' => $this->normalizeString($row[$headers['hijri_label'] ?? 'H'] ?? null),
+                    'fajr' => $this->normalizeTime($row[$headers['fajr'] ?? 'I'] ?? null),
+                    'sunrise' => $this->normalizeTime($row[$headers['sunrise'] ?? 'J'] ?? null),
+                    'dhuhr' => $this->normalizeTime($row[$headers['dhuhr'] ?? 'K'] ?? null),
+                    'asr' => $this->normalizeTime($row[$headers['asr'] ?? 'L'] ?? null),
+                    'maghrib' => $this->normalizeTime($row[$headers['maghrib'] ?? 'M'] ?? null),
+                    'isha' => $this->normalizeTime($row[$headers['isha'] ?? 'N'] ?? null),
+                    'special_label' => $this->normalizeString($row[$headers['special_label'] ?? 'O'] ?? null),
+                    'notes' => $this->normalizeString($row[$headers['notes'] ?? 'P'] ?? null),
+                    'jumuah' => $this->normalizeTime($row[$headers['jumuah'] ?? 'Q'] ?? null),
                     'is_manual_override' => $this->normalizeBoolean($row[$headers['is_manual_override'] ?? 'R'] ?? null) ?? false,
                 ];
 
@@ -191,7 +193,7 @@ class PrayerTimingSeeder extends Seeder
         return match (strtolower(trim((string) $value))) {
             '1', 'true', 'yes', 'y' => true,
             '0', 'false', 'no', 'n' => false,
-            default                  => null,
+            default => null,
         };
     }
 }

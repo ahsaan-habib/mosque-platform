@@ -25,8 +25,8 @@ return [
     |
     */
 
-    'name'         => env('MOSQUE_NAME', 'Your Mosque'),
-    'name_native'  => env('MOSQUE_NAME_NATIVE', ''),   // e.g. Arabic, Urdu, Bengali name
+    'name' => env('MOSQUE_NAME', 'Your Mosque'),
+    'name_native' => env('MOSQUE_NAME_NATIVE', ''),   // e.g. Arabic, Urdu, Bengali name
 
     /*
     |--------------------------------------------------------------------------
@@ -44,7 +44,7 @@ return [
     */
 
     'location' => env('MOSQUE_LOCATION', 'City, Country'),
-    'timezone'  => env('APP_TIMEZONE', 'UTC'),
+    'timezone' => env('APP_TIMEZONE', 'UTC'),
 
     /*
     |--------------------------------------------------------------------------
@@ -63,7 +63,7 @@ return [
     |
     */
 
-    'latitude'  => (float) env('MOSQUE_LATITUDE', 0.0),
+    'latitude' => (float) env('MOSQUE_LATITUDE', 0.0),
     'longitude' => (float) env('MOSQUE_LONGITUDE', 0.0),
 
     /*
@@ -94,12 +94,12 @@ return [
     'asr_method' => env('MOSQUE_ASR_METHOD', 'standard'),   // 'standard' or 'hanafi'
 
     'offsets' => [
-        'fajr'    => (int) env('MOSQUE_OFFSET_FAJR', 0),
+        'fajr' => (int) env('MOSQUE_OFFSET_FAJR', 0),
         'sunrise' => (int) env('MOSQUE_OFFSET_SUNRISE', 0),
-        'dhuhr'   => (int) env('MOSQUE_OFFSET_DHUHR', 0),
-        'asr'     => (int) env('MOSQUE_OFFSET_ASR', 0),
+        'dhuhr' => (int) env('MOSQUE_OFFSET_DHUHR', 0),
+        'asr' => (int) env('MOSQUE_OFFSET_ASR', 0),
         'maghrib' => (int) env('MOSQUE_OFFSET_MAGHRIB', 0),
-        'isha'    => (int) env('MOSQUE_OFFSET_ISHA', 0),
+        'isha' => (int) env('MOSQUE_OFFSET_ISHA', 0),
     ],
 
     /*
@@ -128,12 +128,12 @@ return [
     */
 
     'iqama' => [
-        'fajr'    => ['offset' => (int) env('MOSQUE_IQAMA_FAJR_OFFSET', 20),    'round' => (int) env('MOSQUE_IQAMA_FAJR_ROUND', 0)],
-        'dhuhr'   => ['offset' => (int) env('MOSQUE_IQAMA_DHUHR_OFFSET', 10),   'round' => (int) env('MOSQUE_IQAMA_DHUHR_ROUND', 0)],
-        'asr'     => ['offset' => (int) env('MOSQUE_IQAMA_ASR_OFFSET', 10),     'round' => (int) env('MOSQUE_IQAMA_ASR_ROUND', 0)],
+        'fajr' => ['offset' => (int) env('MOSQUE_IQAMA_FAJR_OFFSET', 20),    'round' => (int) env('MOSQUE_IQAMA_FAJR_ROUND', 0)],
+        'dhuhr' => ['offset' => (int) env('MOSQUE_IQAMA_DHUHR_OFFSET', 10),   'round' => (int) env('MOSQUE_IQAMA_DHUHR_ROUND', 0)],
+        'asr' => ['offset' => (int) env('MOSQUE_IQAMA_ASR_OFFSET', 10),     'round' => (int) env('MOSQUE_IQAMA_ASR_ROUND', 0)],
         'maghrib' => ['offset' => (int) env('MOSQUE_IQAMA_MAGHRIB_OFFSET', 5),  'round' => (int) env('MOSQUE_IQAMA_MAGHRIB_ROUND', 0)],
-        'isha'    => ['offset' => (int) env('MOSQUE_IQAMA_ISHA_OFFSET', 15),    'round' => (int) env('MOSQUE_IQAMA_ISHA_ROUND', 0)],
-        'jumuah'  => ['offset' => (int) env('MOSQUE_IQAMA_JUMUAH_OFFSET', 15),  'round' => (int) env('MOSQUE_IQAMA_JUMUAH_ROUND', 0)],
+        'isha' => ['offset' => (int) env('MOSQUE_IQAMA_ISHA_OFFSET', 15),    'round' => (int) env('MOSQUE_IQAMA_ISHA_ROUND', 0)],
+        'jumuah' => ['offset' => (int) env('MOSQUE_IQAMA_JUMUAH_OFFSET', 15),  'round' => (int) env('MOSQUE_IQAMA_JUMUAH_ROUND', 0)],
         // Sunrise is not a prayer, so it never has a congregation time.
     ],
 
@@ -175,7 +175,7 @@ return [
 
     'contact_email' => env('MOSQUE_CONTACT_EMAIL', 'admin@mosque.local'),
     'contact_phone' => env('MOSQUE_CONTACT_PHONE', ''),
-    'address'       => env('MOSQUE_ADDRESS', ''),
+    'address' => env('MOSQUE_ADDRESS', ''),
 
     /*
     |--------------------------------------------------------------------------
@@ -187,8 +187,8 @@ return [
     |
     */
 
-    'admin_email'    => env('MOSQUE_ADMIN_EMAIL', 'admin@mosque.local'),
-    'admin_name'     => env('MOSQUE_ADMIN_NAME', 'Mosque Admin'),
+    'admin_email' => env('MOSQUE_ADMIN_EMAIL', 'admin@mosque.local'),
+    'admin_name' => env('MOSQUE_ADMIN_NAME', 'Mosque Admin'),
     'admin_password' => env('MOSQUE_ADMIN_PASSWORD', 'password'),
 
 ];

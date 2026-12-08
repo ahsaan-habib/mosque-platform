@@ -15,13 +15,13 @@ class IqamaTimesTest extends TestCase
     protected function timing(array $attributes = []): PrayerTiming
     {
         return PrayerTiming::create(array_merge([
-            'date'    => '2026-04-09',   // a Thursday, so no Jumuah in the way
-            'fajr'    => '04:01:00',
+            'date' => '2026-04-09',   // a Thursday, so no Jumuah in the way
+            'fajr' => '04:01:00',
             'sunrise' => '05:26:00',
-            'dhuhr'   => '13:03:00',
-            'asr'     => '16:57:00',
+            'dhuhr' => '13:03:00',
+            'asr' => '16:57:00',
             'maghrib' => '20:39:00',
-            'isha'    => '22:09:00',
+            'isha' => '22:09:00',
         ], $attributes));
     }
 
@@ -117,8 +117,8 @@ class IqamaTimesTest extends TestCase
     {
         // 2026-04-10 is a Friday.
         $timing = $this->timing([
-            'date'         => '2026-04-10',
-            'jumuah'       => '13:30:00',
+            'date' => '2026-04-10',
+            'jumuah' => '13:30:00',
             'iqama_jumuah' => '13:45:00',
         ]);
 

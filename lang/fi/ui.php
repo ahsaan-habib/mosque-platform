@@ -50,9 +50,9 @@ return [
         'at' => 'klo',
     ],
     'push' => [
-        'title'  => '🕌 :mosque',
+        'title' => '🕌 :mosque',
         'before' => ':prayer alkaa :minutes minuutin kuluttua — :time',
-        'now'    => ':prayer-rukouksen aika — :time',
+        'now' => ':prayer-rukouksen aika — :time',
     ],
     'prayer' => [
         'title' => 'Rukousajat',

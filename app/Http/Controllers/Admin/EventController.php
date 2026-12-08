@@ -18,7 +18,7 @@ class EventController extends Controller
 
     public function create()
     {
-        return view('admin.events.form', ['event' => new Event()]);
+        return view('admin.events.form', ['event' => new Event]);
     }
 
     public function store(Request $request)

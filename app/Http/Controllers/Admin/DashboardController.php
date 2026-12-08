@@ -19,27 +19,27 @@ class DashboardController extends Controller
     public function __invoke()
     {
         $unreviewedFeedback = Feedback::unreviewed()->count();
-        $pendingBlogPosts   = BlogPost::pending()->count();
-        $pendingComments    = BlogComment::pending()->count();
-        $avgRating          = round(Feedback::whereNotNull('rating')->avg('rating'), 1);
+        $pendingBlogPosts = BlogPost::pending()->count();
+        $pendingComments = BlogComment::pending()->count();
+        $avgRating = round(Feedback::whereNotNull('rating')->avg('rating'), 1);
 
         return view('admin.dashboard', [
             'stats' => [
-                'Pages'          => Page::count(),
-                'Notices'        => Notice::count(),
-                'Announcements'  => Announcement::count(),
-                'Events'         => Event::count(),
+                'Pages' => Page::count(),
+                'Notices' => Notice::count(),
+                'Announcements' => Announcement::count(),
+                'Events' => Event::count(),
                 'Gallery Photos' => GalleryPhoto::count(),
                 'Prayer Timings' => PrayerTiming::count(),
-                'Members'        => User::where('is_member', true)->count(),
-                'Blog Posts'     => BlogPost::published()->count(),
-                'Pending Posts'  => $pendingBlogPosts,
+                'Members' => User::where('is_member', true)->count(),
+                'Blog Posts' => BlogPost::published()->count(),
+                'Pending Posts' => $pendingBlogPosts,
                 'Feedback (New)' => $unreviewedFeedback,
             ],
-            'avgRating'          => $avgRating,
+            'avgRating' => $avgRating,
             'unreviewedFeedback' => $unreviewedFeedback,
-            'pendingBlogPosts'   => $pendingBlogPosts,
-            'pendingComments'    => $pendingComments,
+            'pendingBlogPosts' => $pendingBlogPosts,
+            'pendingComments' => $pendingComments,
         ]);
     }
 }

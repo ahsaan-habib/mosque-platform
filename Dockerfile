@@ -46,6 +46,7 @@ RUN apk add --no-cache \
         libzip-dev \
         icu-dev \
         oniguruma-dev \
+        sqlite-dev \
         mysql-client \
     && docker-php-ext-configure gd \
         --with-freetype \

@@ -1278,12 +1278,435 @@
     }
 }
 
+/* ── Ramadan page ────────────────────────────────────────────────────────── */
+
+.hx-rmd-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #fff;
+    background: #052e24;
+}
+
+.hx-rmd-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 50%;
+    animation: hx-kenburns 40s ease-in-out infinite alternate;
+}
+
+/* Darken the open sky behind the text, keep the lanterns glowing. */
+.hx-rmd-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(180deg, rgba(2, 30, 23, 0.55) 0%, rgba(2, 30, 23, 0.2) 45%, rgba(2, 30, 23, 0.75) 100%);
+}
+
+@media (min-width: 1024px) {
+    .hx-rmd-hero::before {
+        background:
+            linear-gradient(90deg, rgba(2, 30, 23, 0.7) 0%, rgba(2, 30, 23, 0.35) 45%, rgba(2, 30, 23, 0) 70%),
+            linear-gradient(180deg, rgba(2, 30, 23, 0) 60%, rgba(2, 30, 23, 0.55) 100%);
+    }
+
+    /* Never mirror the image: that would turn the new crescent into a waning one. */
+    [dir='rtl'] .hx-rmd-hero::before {
+        background:
+            linear-gradient(270deg, rgba(2, 30, 23, 0.7) 0%, rgba(2, 30, 23, 0.35) 45%, rgba(2, 30, 23, 0) 70%),
+            linear-gradient(180deg, rgba(2, 30, 23, 0) 60%, rgba(2, 30, 23, 0.55) 100%);
+    }
+}
+
+.hx-rmd-greeting {
+    font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+    line-height: 1.5;
+    background: linear-gradient(100deg, #e9c46a 0%, #fff1c9 50%, #d4a548 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hx-rmd-kicker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+    color: #a7f3d0;
+}
+
+.hx-rmd-title {
+    font-family: var(--hx-serif);
+    font-weight: 600;
+    font-size: clamp(2.8rem, 6.4vw, 5.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    text-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.hx-rmd-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid rgba(233, 196, 106, 0.6);
+    background: rgba(233, 196, 106, 0.16);
+    padding: 0.3rem 0.85rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #f5dc9c;
+}
+
+.hx-rmd-badge--ok {
+    border-color: rgba(110, 231, 183, 0.6);
+    background: rgba(16, 185, 129, 0.18);
+    color: #a7f3d0;
+}
+
+.hx-rmd-date {
+    font-size: 1.15rem;
+    font-weight: 500;
+}
+
+.hx-rmd-note {
+    max-width: 34rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+/* Frosted night-glass card with the count or the day's progress. */
+.hx-rmd-card {
+    justify-self: end;
+    width: min(100%, 26rem);
+    border-radius: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+    padding: 1.75rem;
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+
+.hx-rmd-card__label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    color: #f5dc9c;
+}
+
+.hx-rmd-card__count {
+    font-family: var(--hx-serif);
+    font-size: clamp(4rem, 9vw, 6rem);
+    font-weight: 600;
+    line-height: 1;
+    margin-top: 0.4rem;
+}
+
+.hx-rmd-progress {
+    margin-top: 1rem;
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.hx-rmd-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #6ee7b7, #e9c46a);
+}
+
+.hx-rmd-card__sub {
+    margin-top: 1.4rem;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.hx-rmd-times {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+}
+
+.hx-rmd-times > div {
+    border-radius: 1.25rem;
+    background: rgba(2, 30, 23, 0.35);
+    padding: 0.9rem 1rem;
+}
+
+.hx-rmd-times dt {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.hx-rmd-times dd {
+    margin-top: 0.3rem;
+    font-size: 1.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.hx-rmd-countdown {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: #f5dc9c;
+}
+
+.hx-rmd-card__hint {
+    margin-top: 0.9rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.hx-rmd-lede {
+    max-width: 38rem;
+    margin: 1.25rem auto 0;
+    line-height: 1.75;
+    color: var(--hx-muted);
+}
+
+.hx-rmd-table-wrap {
+    overflow-x: auto;
+    padding: 0.75rem;
+}
+
+.hx-rmd-pending {
+    margin: 0.75rem;
+    border-radius: 1rem;
+    border: 1px dashed rgba(184, 137, 59, 0.45);
+    background: #fffbeb;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.9rem;
+    color: #7c5a14;
+}
+
+.hx-rmd-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.92rem;
+}
+
+.hx-rmd-table th {
+    padding: 0.9rem 1rem;
+    text-align: start;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--hx-gold-deep);
+    border-bottom: 1px solid rgba(184, 137, 59, 0.3);
+}
+
+.hx-rmd-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid rgba(11, 59, 46, 0.06);
+    color: var(--hx-ink);
+    white-space: nowrap;
+}
+
+.hx-rmd-table__num {
+    width: 3.5rem;
+    font-family: var(--hx-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--hx-emerald) !important;
+}
+
+.hx-rmd-table__time {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.hx-rmd-table__iftar {
+    color: var(--hx-gold-deep) !important;
+}
+
+.hx-rmd-table__fast {
+    color: var(--hx-muted) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.hx-rmd-table tr.is-last-ten td {
+    background: rgba(243, 230, 200, 0.28);
+}
+
+.hx-rmd-table tr.is-today td {
+    background: #ecfdf5;
+    box-shadow: inset 0 1px 0 #a7f3d0, inset 0 -1px 0 #a7f3d0;
+}
+
+.hx-rmd-table__divider td {
+    padding: 1.1rem 1rem 0.5rem;
+    border-bottom: 0;
+}
+
+.hx-rmd-table__divider span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+    color: var(--hx-gold-deep);
+}
+
+.hx-rmd-table__divider svg {
+    width: 0.8rem;
+    height: 0.8rem;
+}
+
+.hx-rmd-table__eid td {
+    padding: 1.2rem 1rem;
+    border-bottom: 0;
+    white-space: normal;
+    background: linear-gradient(90deg, rgba(209, 250, 229, 0.5), rgba(243, 230, 200, 0.4));
+    border-radius: 0 0 1.2rem 1.2rem;
+}
+
+.hx-rmd-table__eid .hx-rmd-badge {
+    margin-inline-end: 0.6rem;
+    border-color: rgba(184, 137, 59, 0.45);
+    background: #fff;
+    color: var(--hx-gold-deep);
+}
+
+.hx-rmd-table__eid .hx-rmd-badge--ok {
+    border-color: #a7f3d0;
+    color: var(--hx-emerald);
+}
+
+.hx-rmd-table__eid-note {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+    color: var(--hx-muted);
+}
+
+@media (max-width: 639px) {
+    .hx-rmd-table th.hx-rmd-table__fast,
+    .hx-rmd-table td.hx-rmd-table__fast {
+        display: none;
+    }
+
+    .hx-rmd-table th,
+    .hx-rmd-table td {
+        padding-inline: 0.6rem;
+    }
+}
+
+.hx-rmd-fact {
+    position: relative;
+    border-radius: 1.75rem;
+    border: 1px solid rgba(11, 59, 46, 0.08);
+    background: linear-gradient(170deg, #ffffff, #fbfaf6);
+    padding: 1.75rem 1.5rem;
+    box-shadow: var(--hx-shadow-sm);
+}
+
+.hx-rmd-fact__num {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999px 999px 0.6rem 0.6rem;
+    background: linear-gradient(160deg, #0b3b2e, #065f46);
+    font-family: var(--hx-serif);
+    font-weight: 600;
+    color: #f5dc9c;
+}
+
+.hx-rmd-fact h3 {
+    margin-top: 1.1rem;
+    font-family: var(--hx-serif);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--hx-ink);
+}
+
+.hx-rmd-fact p {
+    margin-top: 0.6rem;
+    font-size: 0.93rem;
+    line-height: 1.7;
+    color: var(--hx-muted);
+}
+
+.hx-rmd-fact .hx-rmd-fact__ref {
+    margin-top: 0.9rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--hx-gold-deep);
+}
+
+/* Homepage banner during Shaban and Ramadan. */
+.hx-rmd-banner {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    overflow: hidden;
+    border-radius: 2rem;
+    padding: 1.6rem 2rem;
+    color: #fff;
+    background: #052e24;
+    box-shadow: var(--hx-shadow-lg);
+}
+
+.hx-rmd-banner__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 75% 45%;
+}
+
+.hx-rmd-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgba(2, 30, 23, 0.85), rgba(2, 30, 23, 0.4) 70%, rgba(2, 30, 23, 0.15));
+}
+
+.hx-rmd-banner__title {
+    font-family: var(--hx-serif);
+    font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+    font-weight: 600;
+}
+
+.hx-rmd-banner .hx-btn--gold {
+    flex: none;
+}
+
 /* ── Reduced motion ──────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
     .hx-render img,
     .hx-pill__dot::after,
-    .hx .home-hero__image {
+    .hx .home-hero__image,
+    .hx-rmd-hero__bg {
         animation: none;
     }
 

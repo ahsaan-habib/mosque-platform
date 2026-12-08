@@ -307,6 +307,30 @@
         </div>
     </section> --}}
 
+    {{-- Ramadan banner: only in Shaban and Ramadan, dates from the Hijri month starts. --}}
+    @php($ramadanMonths = app(\App\Support\HijriMonths::class))
+    @php($ramadanToday = \Carbon\CarbonImmutable::parse(now(config('mosque.timezone'))->toDateString()))
+    @php($ramadanSeason = \App\Http\Controllers\RamadanController::season($ramadanMonths, $ramadanToday))
+    @if ($ramadanSeason['in_ramadan'] || $ramadanMonths->resolve($ramadanToday)['month'] === 8)
+        <section class="site-container mx-auto px-6 pt-10">
+            <a href="{{ route('ramadan') }}" class="hx-rmd-banner" data-hx-reveal>
+                <img class="hx-rmd-banner__bg" src="{{ asset('images/home/ramadan-night-960.webp') }}" alt="" width="960" height="540" loading="lazy">
+                <div>
+                    <p class="hx-rmd-greeting font-arabic" lang="ar" style="font-size: 1.5rem">رمضان مبارك</p>
+                    <p class="hx-rmd-banner__title">
+                        @if ($ramadanSeason['in_ramadan'])
+                            {{ __('ui.ramadan.banner_during', ['year' => $ramadanSeason['year'], 'day' => $ramadanSeason['day_number'], 'total' => $ramadanSeason['length']]) }}
+                        @else
+                            {{ __('ui.ramadan.banner_before', ['year' => $ramadanSeason['year'], 'date' => $ramadanSeason['start']->locale(app()->getLocale())->translatedFormat('j F')]) }}
+                            <span class="hx-rmd-badge {{ $ramadanSeason['start_confirmed'] ? 'hx-rmd-badge--ok' : '' }}" style="vertical-align: middle">{{ $ramadanSeason['start_confirmed'] ? __('ui.ramadan.confirmed') : __('ui.ramadan.expected') }}</span>
+                        @endif
+                    </p>
+                </div>
+                <span class="hx-btn hx-btn--gold">{{ __('ui.ramadan.banner_cta') }}</span>
+            </a>
+        </section>
+    @endif
+
     @if ($page?->localized('body'))
         <section class="site-container mx-auto px-6 py-10 md:py-16">
             <div class="hx-welcome" data-hx-reveal>

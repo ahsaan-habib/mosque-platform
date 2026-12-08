@@ -29,6 +29,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RamadanController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -59,6 +60,7 @@ Route::get('/notices', [NoticeController::class, 'index'])->name('notices.index'
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+Route::get('/ramadan', RamadanController::class)->name('ramadan');
 Route::get('/pages/{page:slug}', [HomeController::class, 'showPage'])->name('pages.show');
 
 // ── Blog (public) ─────────────────────────────────────────────────────────────

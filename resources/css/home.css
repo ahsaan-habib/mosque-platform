@@ -1133,20 +1133,149 @@
 
 /* ── Page body (admin-written content) ───────────────────────────────────── */
 
-.hx-prose {
-    padding: 2rem;
+/* ── Welcome: the page's own words, opened like a book ────────────────────── */
+
+.hx-welcome {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 1rem;
+    overflow: hidden;
+    border-radius: 2.25rem;
+    padding: 2rem 1.5rem 2.5rem;
+    /* A hairline gold edge: a gradient border drawn by two backgrounds. */
+    border: 1px solid transparent;
+    background:
+        linear-gradient(160deg, #ffffff 0%, #fbfaf6 55%, #f3fbf7 100%) padding-box,
+        linear-gradient(140deg, rgba(184, 137, 59, 0.7), rgba(255, 255, 255, 0.4) 35%, rgba(4, 120, 87, 0.35) 70%, rgba(184, 137, 59, 0.6)) border-box;
+    box-shadow: var(--hx-shadow-lg);
 }
 
-@media (min-width: 768px) {
-    .hx-prose {
-        padding: 3rem;
-    }
+.hx-welcome__stars {
+    z-index: -1;
+    opacity: 0.22;
+    -webkit-mask-image: radial-gradient(ellipse 55% 75% at 0% 50%, #000 15%, transparent 75%);
+    mask-image: radial-gradient(ellipse 55% 75% at 0% 50%, #000 15%, transparent 75%);
 }
 
-.hx-prose :is(h1, h2, h3) {
+[dir='rtl'] .hx-welcome__stars {
+    -webkit-mask-image: radial-gradient(ellipse 55% 75% at 100% 50%, #000 15%, transparent 75%);
+    mask-image: radial-gradient(ellipse 55% 75% at 100% 50%, #000 15%, transparent 75%);
+}
+
+.hx-welcome__visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: min(100%, 15rem);
+    aspect-ratio: 1;
+}
+
+/* A mihrab-shaped glow behind the book. */
+.hx-welcome__halo {
+    position: absolute;
+    inset: 4% 10% 0;
+    border-radius: 999px 999px 1.5rem 1.5rem;
+    border: 1px solid rgba(184, 137, 59, 0.45);
+    background:
+        radial-gradient(circle at 50% 42%, rgba(255, 236, 190, 0.95), rgba(209, 250, 229, 0.55) 45%, rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(236, 253, 245, 0.9), rgba(255, 255, 255, 0.4));
+    box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.55);
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 96%);
+    mask-image: linear-gradient(180deg, #000 55%, transparent 96%);
+}
+
+/* A soft oval shadow grounds the stand where the arch fades out. */
+.hx-welcome__visual::after {
+    content: '';
+    position: absolute;
+    bottom: 6%;
+    left: 22%;
+    right: 22%;
+    height: 10%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(11, 59, 46, 0.18), transparent);
+}
+
+.hx-welcome__render {
+    position: relative;
+    width: 88%;
+    filter: drop-shadow(0 22px 26px rgba(11, 59, 46, 0.22));
+}
+
+.hx-welcome__content {
+    position: relative;
+    text-align: center;
+}
+
+.hx-welcome__bismillah {
+    font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+    line-height: 1.7;
+    background: linear-gradient(100deg, var(--hx-gold-deep) 0%, #c9a24f 50%, var(--hx-gold-deep) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hx-welcome .section-kicker {
+    margin-top: 0.5rem;
+    justify-content: center;
+}
+
+.hx-welcome__body {
+    margin-top: 1.1rem;
+    color: var(--hx-muted);
+}
+
+/* The opening paragraph reads as a statement, not as small print. */
+.hx-welcome__body > :first-child {
+    margin-top: 0;
+    font-family: var(--hx-serif);
+    font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    color: var(--hx-ink);
+    unicode-bidi: plaintext;
+}
+
+.hx-welcome__body :is(h1, h2, h3) {
     font-family: var(--hx-serif);
     font-weight: 500;
     color: var(--hx-ink);
+}
+
+.hx-welcome__ornament {
+    justify-content: center;
+    margin-top: 1.75rem;
+}
+
+@media (min-width: 1024px) {
+    .hx-welcome {
+        grid-template-columns: 19rem 1fr;
+        align-items: center;
+        gap: 3.5rem;
+        padding: 3.5rem 4rem 3.5rem 3rem;
+    }
+
+    [dir='rtl'] .hx-welcome {
+        padding: 3.5rem 3rem 3.5rem 4rem;
+    }
+
+    .hx-welcome__visual {
+        width: 100%;
+    }
+
+    .hx-welcome__content {
+        text-align: start;
+    }
+
+    .hx-welcome .section-kicker,
+    .hx-welcome__ornament {
+        justify-content: flex-start;
+    }
 }
 
 /* ── Reduced motion ──────────────────────────────────────────────────────── */

@@ -308,11 +308,24 @@
     </section> --}}
 
     @if ($page?->localized('body'))
-        <section class="site-container mx-auto px-6 py-8">
-            <div class="hx-panel hx-prose" data-hx-reveal>
-                <div
-                    class="prose prose-slate max-w-none prose-p:text-slate-600 prose-strong:text-slate-900 prose-a:text-emerald-700">
-                    {!! $page->localized('body') !!}
+        <section class="site-container mx-auto px-6 py-10 md:py-16">
+            <div class="hx-welcome" data-hx-reveal>
+                <div class="hx-stars hx-welcome__stars" aria-hidden="true"></div>
+                <div class="hx-welcome__visual" aria-hidden="true">
+                    <div class="hx-welcome__halo"></div>
+                    <div class="hx-render hx-welcome__render" data-hx-parallax="20">
+                        <img src="{{ asset('images/home/welcome-quran.webp') }}" alt="" width="518" height="520" loading="lazy">
+                    </div>
+                </div>
+                <div class="hx-welcome__content">
+                    <p class="hx-welcome__bismillah font-arabic" lang="ar">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+                    <p class="section-kicker">{{ __('ui.home.welcome_kicker') }}</p>
+                    <div class="hx-welcome__body prose prose-slate max-w-none prose-strong:text-slate-900 prose-a:text-emerald-700">
+                        {!! $page->localized('body') !!}
+                    </div>
+                    <div class="hx-ornament hx-welcome__ornament" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" /><rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" /></svg>
+                    </div>
                 </div>
             </div>
         </section>

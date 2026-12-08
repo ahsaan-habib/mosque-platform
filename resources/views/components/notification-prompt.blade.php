@@ -23,7 +23,7 @@
         <div class="flex-shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-xl">🔔</div>
         <div class="flex-1 min-w-0">
             <p id="notif-prompt-title" class="text-sm font-semibold text-slate-800">Prayer time notifications</p>
-            <p class="mt-0.5 text-xs text-slate-500 leading-snug">Get reminded before each prayer — never miss Salah.</p>
+            <p id="notif-prompt-lede" class="mt-0.5 text-xs text-slate-500 leading-snug">Get reminded before each prayer — never miss Salah.</p>
         </div>
         <button type="button" id="notif-prompt-close"
             aria-label="Dismiss"
@@ -34,7 +34,12 @@
         </button>
     </div>
 
-    <div class="mt-4">
+    {{-- Filled from MosquePush.help(): where this browser keeps the switch. --}}
+    {{-- Inline styles: works without a CSS rebuild, since this ships in a git pull. --}}
+    <ol id="notif-prompt-steps" hidden class="text-xs leading-snug text-slate-700"
+        style="margin-top:.75rem;list-style:decimal;padding:.75rem .75rem .75rem 1.9rem;border-radius:.75rem;background:#ecfdf5;display:grid;gap:.4rem"></ol>
+
+    <div class="mt-4" id="notif-prompt-options">
         <label for="notif-prompt-advance" class="block text-xs font-medium text-slate-600">Remind me</label>
         <select id="notif-prompt-advance"
             class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-400 focus:outline-none">
@@ -64,9 +69,12 @@
 (function () {
     // "Not now" is a 30-day snooze in this browser, because the permission
     // belongs to a browser and asking again on a phone is a fair question.
-    // The × is "don't ask again" and has no expiry.
+    // The × is "don't ask again" and has no expiry. Only the × sets it: a
+    // browser that blocked notifications gets the steps to unblock instead,
+    // and the key is new because the old one was also set on a block, which
+    // hid the offer for good from anyone who later allowed notifications.
     var SNOOZE_KEY   = 'mosque-notif-prompt-snoozed-until';
-    var DISMISS_KEY  = 'mosque-notif-prompt-dismissed';
+    var DISMISS_KEY  = 'mosque-notif-prompt-dismissed-v2';
     var SNOOZE_DAYS  = 30;
 
     var prompt    = document.getElementById('notif-prompt');
@@ -75,8 +83,15 @@
     var laterBtn  = document.getElementById('notif-prompt-later');
     var advance   = document.getElementById('notif-prompt-advance');
     var errorBox  = document.getElementById('notif-prompt-error');
+    var title     = document.getElementById('notif-prompt-title');
+    var lede      = document.getElementById('notif-prompt-lede');
+    var stepsList = document.getElementById('notif-prompt-steps');
+    var options   = document.getElementById('notif-prompt-options');
 
     if (!prompt) return;
+
+    var mode = 'ask';   // ask | blocked | install
+    var ask = { title: title.textContent, lede: lede.textContent };
 
     function stored(key) {
         try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -95,19 +110,65 @@
     prompt.style.transform = 'translateY(1rem)';
     prompt.style.transition = 'opacity 0.3s, transform 0.3s';
 
+    function setMode(next, help) {
+        mode = next;
+        errorBox.hidden = true;
+        enableBtn.disabled = false;
+
+        if (help) {
+            title.textContent = help.title;
+            lede.textContent = help.lede;
+            stepsList.innerHTML = '';
+            help.steps.forEach(function (step) {
+                var li = document.createElement('li');
+                li.textContent = step;
+                stepsList.appendChild(li);
+            });
+            stepsList.hidden = false;
+        } else {
+            title.textContent = ask.title;
+            lede.textContent = ask.lede;
+            stepsList.hidden = true;
+        }
+
+        // On the iPhone there is nothing to press here until the site is
+        // opened as an installed app.
+        options.hidden = next === 'install';
+        enableBtn.hidden = next === 'install';
+        enableBtn.textContent = next === 'blocked' ? 'I’ve allowed it' : 'Enable';
+    }
+
     window.addEventListener('load', function () {
         if (!window.MosquePush) return;
 
-        window.MosquePush.status().then(function (state) {
-            // Nothing to offer: already subscribed, permission already spent,
-            // no key pair on the server, or a browser that cannot do this.
+        Promise.all([window.MosquePush.status(), window.MosquePush.config()]).then(function (results) {
+            var state = results[0];
+            var cfg = results[1];
+
+            // Nothing to offer: already subscribed, or no key pair on the server.
             if (state.subscribed) return;
-            if (!state.supported || !state.secure) return;
-            if (!state.configured) return;
-            if (state.permission !== 'default') return;
+            if (!cfg || !cfg.configured) return;
+
+            var help = window.MosquePush.help(state);
+
+            if (help) {
+                setMode(help.kind, help);
+            } else if (!state.supported || !state.secure) {
+                return;
+            } else if (state.permission === 'granted' && stored('mosque-notif-prefs')) {
+                // Allowed, but reminders were switched off on purpose.
+                return;
+            }
 
             setTimeout(show, 6000);
         }).catch(function () {});
+
+        // Allowed in the browser's settings while away: finish the job.
+        window.MosquePush.watchPermission(function (permission) {
+            if (mode !== 'blocked') return;
+            if (permission === 'granted') { turnOn(); }
+            else if (permission === 'default') { setMode('ask'); }
+        });
     });
 
     function show() {
@@ -134,7 +195,7 @@
         hide();
     });
 
-    enableBtn.addEventListener('click', function () {
+    function turnOn() {
         errorBox.hidden = true;
         enableBtn.disabled = true;
         enableBtn.textContent = 'Enabling…';
@@ -144,6 +205,8 @@
             advance_minutes: parseInt(advance.value, 10),
         }).then(function (result) {
             if (result.ok) {
+                setMode('ask');
+                enableBtn.disabled = true;
                 enableBtn.textContent = 'Enabled ✓';
                 setTimeout(hide, 1200);
 
@@ -154,13 +217,12 @@
             }
 
             enableBtn.disabled = false;
-            enableBtn.textContent = 'Enable';
+            enableBtn.textContent = mode === 'blocked' ? 'I’ve allowed it' : 'Enable';
 
             if (result.reason === 'denied') {
-                // The refusal is permanent and silent; saying so beats a
-                // button that keeps offering something it cannot deliver.
-                store(DISMISS_KEY, '1');
-                errorBox.textContent = 'Notifications are blocked for this site. Allow them in your browser settings to turn reminders on.';
+                // The browser will not ask again: show where to allow it.
+                setMode('blocked', window.MosquePush.help({ permission: 'denied' }));
+                return;
             } else if (result.reason === 'not_configured') {
                 store(SNOOZE_KEY, String(Date.now() + SNOOZE_DAYS * 86400000));
                 errorBox.textContent = 'Reminders are not set up on this site yet. Please check back soon.';
@@ -172,6 +234,25 @@
 
             errorBox.hidden = false;
         });
+    }
+
+    enableBtn.addEventListener('click', function () {
+        if (mode === 'blocked') {
+            var permission = ('Notification' in window) ? Notification.permission : 'denied';
+
+            if (permission === 'denied') {
+                errorBox.textContent = 'Still blocked. Follow the steps above, then come back.';
+                errorBox.hidden = false;
+                return;
+            }
+
+            if (permission === 'default') {
+                // Reset rather than allowed: the browser can ask again now.
+                setMode('ask');
+            }
+        }
+
+        turnOn();
     });
 })();
 </script>

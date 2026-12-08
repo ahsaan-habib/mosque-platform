@@ -347,6 +347,128 @@
         });
     }
 
+    // ── Help: blocked, or an iPhone that needs the Home Screen first ──────────
+
+    /**
+     * True on an iPhone or iPad. iPadOS reports itself as a Mac, so a Mac
+     * with a touch screen counts too.
+     */
+    function isIOS() {
+        var ua = navigator.userAgent || '';
+        return /iPad|iPhone|iPod/.test(ua)
+            || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    }
+
+    function standalone() {
+        return navigator.standalone === true
+            || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    }
+
+    /**
+     * What stands between this reader and reminders, with the steps for their
+     * own browser — null when the Enable button alone will do. A site cannot
+     * unblock itself or raise the prompt again once refused, so the most it
+     * can do is say exactly where the switch is.
+     *
+     * @returns {{kind: string, title: string, steps: string[]}|null}
+     */
+    function help(state) {
+        var site = location.hostname;
+        var ua = navigator.userAgent || '';
+
+        // Safari on iPhone/iPad offers push only to a site added to the Home
+        // Screen (iOS 16.4+), and opened from there.
+        if (isIOS() && !standalone() && !supported()) {
+            return {
+                kind: 'install',
+                title: 'Reminders on iPhone and iPad',
+                lede: 'Your phone allows reminders for sites on the Home Screen:',
+                steps: [
+                    'Open this site in Safari and tap the Share button (the square with an arrow).',
+                    'Choose “Add to Home Screen”, then “Add”.',
+                    'Open the site from the new icon on your Home Screen and tap Enable.',
+                ],
+            };
+        }
+
+        if (!state || state.permission !== 'denied') { return null; }
+
+        var steps;
+
+        if (isIOS()) {
+            steps = [
+                'Open the Settings app and tap Notifications.',
+                'Find this site’s icon in the list and turn on “Allow Notifications”.',
+                'Come back here: reminders turn on by themselves.',
+            ];
+        } else if (/SamsungBrowser/.test(ua)) {
+            steps = [
+                'Tap the menu (☰) → Settings → Sites and downloads → Site permissions → Notifications.',
+                'Find ' + site + ' and allow it.',
+                'Come back here: reminders turn on by themselves.',
+            ];
+        } else if (/Firefox|FxiOS/.test(ua)) {
+            steps = [
+                'Tap or click the lock icon at the left of the address bar.',
+                'Change Notifications from Blocked to Allow (or clear the block).',
+                'Come back here and tap “I’ve allowed it”.',
+            ];
+        } else if (/Android/.test(ua)) {
+            steps = [
+                'Tap the icon at the left of the address bar (next to ' + site + ').',
+                'Tap Permissions → Notifications and choose Allow.',
+                'Come back here: reminders turn on by themselves.',
+            ];
+        } else if (/Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) {
+            steps = [
+                'Open Safari → Settings → Websites → Notifications.',
+                'Set ' + site + ' to Allow.',
+                'Come back here and tap “I’ve allowed it”.',
+            ];
+        } else {
+            steps = [
+                'Click the icon at the left of the address bar (next to ' + site + ').',
+                'Set Notifications to Allow.',
+                'Come back here: reminders turn on by themselves.',
+            ];
+        }
+
+        return {
+            kind: 'blocked',
+            title: 'Notifications are blocked',
+            lede: 'Only you can switch them back on. In this browser:',
+            steps: steps,
+        };
+    }
+
+    /**
+     * Call back whenever the notification permission may have changed: the
+     * Permissions API reports it live where it exists, and coming back to the
+     * tab from the browser's settings catches the rest.
+     */
+    function watchPermission(callback) {
+        var last = ('Notification' in window) ? Notification.permission : 'default';
+
+        function check() {
+            var now = ('Notification' in window) ? Notification.permission : 'default';
+            if (now !== last) {
+                last = now;
+                callback(now);
+            }
+        }
+
+        try {
+            navigator.permissions.query({ name: 'notifications' }).then(function (status) {
+                status.onchange = check;
+            }).catch(function () {});
+        } catch (e) {}
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') { check(); }
+        });
+        window.addEventListener('focus', check);
+    }
+
     window.MosquePush = {
         supported: supported,
         secureContext: secureContext,
@@ -359,5 +481,7 @@
         readPrefs: readPrefs,
         writePrefs: writePrefs,
         enabledPrayers: enabledPrayers,
+        help: help,
+        watchPermission: watchPermission,
     };
 })();

@@ -172,8 +172,8 @@
                     {{-- Permission prompt ------------------------------------------ --}}
                     <div id="notif-blocked-banner" hidden
                         class="mb-5 rounded-2xl border border-amber-300/50 bg-amber-50 px-5 py-4 text-sm text-amber-800">
-                        ⚠️ Notifications are blocked by your browser. Please allow notifications in your browser settings
-                        for this site, then reload the page.
+                        ⚠️ Notifications are blocked by your browser. Only you can switch them back on:
+                        <ol id="notif-blocked-steps" style="margin-top:.5rem;list-style:decimal;padding-left:1.25rem;display:grid;gap:.25rem"></ol>
                     </div>
 
                     {{-- A checkout that is not configured is a sentence, not a broken button. --}}
@@ -255,7 +255,8 @@
 
                     <div id="notif-unsupported" hidden
                         class="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm text-slate-600">
-                        Your browser does not support push notifications. Try Chrome, Firefox, Edge, or Safari on iOS 16.4+.
+                        <span id="notif-unsupported-text">Your browser does not support push notifications. Try Chrome, Firefox, Edge, or Safari on iOS 16.4+.</span>
+                        <ol id="notif-install-steps" hidden style="margin-top:.5rem;list-style:decimal;padding-left:1.25rem;display:grid;gap:.25rem"></ol>
                     </div>
 
                     {{-- Not the same thing as an old browser, and it must not say
@@ -381,13 +382,53 @@
                     settingsDiv.hidden = true;
                     unsupportedDiv.hidden = false;
                     setStatus('Unsupported', 'slate');
+
+                    // An iPhone outside the Home Screen app: not unsupported, just one step away.
+                    var install = window.MosquePush.help && window.MosquePush.help({});
+                    if (install && install.kind === 'install') {
+                        document.getElementById('notif-unsupported-text').textContent = install.title + ': add this site to your Home Screen first.';
+                        fillSteps(document.getElementById('notif-install-steps'), install.steps);
+                        setStatus('Add to Home Screen', 'slate');
+                    }
                     return;
                 }
 
+                watch();
                 window.MosquePush.status().then(render).catch(function () {
                     setStatus('Unavailable', 'slate');
                 });
             });
+
+            function fillSteps(list, steps) {
+                list.innerHTML = '';
+                steps.forEach(function (step) {
+                    var li = document.createElement('li');
+                    li.textContent = step;
+                    list.appendChild(li);
+                });
+                list.hidden = false;
+            }
+
+            function showBlocked() {
+                var help = window.MosquePush.help && window.MosquePush.help({ permission: 'denied' });
+                if (help) { fillSteps(document.getElementById('notif-blocked-steps'), help.steps); }
+                blockedBanner.hidden = false;
+            }
+
+            // Allowed or reset in the browser's settings while away: redraw,
+            // and finish turning reminders on if that is what was asked.
+            function watch() {
+                if (!window.MosquePush.watchPermission) return;
+                window.MosquePush.watchPermission(function (permission) {
+                    if (permission === 'granted' && state && !state.subscribed) {
+                        window.MosquePush.enable(collect(true)).then(function () {
+                            return window.MosquePush.status().then(render);
+                        });
+                        return;
+                    }
+                    window.MosquePush.status().then(render);
+                });
+            }
 
             function render(current) {
                 state = current;
@@ -407,7 +448,8 @@
                 }
 
                 settingsDiv.hidden = false;
-                blockedBanner.hidden = state.permission !== 'denied';
+                blockedBanner.hidden = true;
+                if (state.permission === 'denied') { showBlocked(); }
 
                 // "On" means a live subscription, not a remembered intention:
                 // a permission revoked in browser settings must not leave this
@@ -448,7 +490,7 @@
                         testWrap.hidden = true;
 
                         if (result.reason === 'denied') {
-                            blockedBanner.hidden = false;
+                            showBlocked();
                             setStatus('Blocked', 'rose');
                         } else if (result.reason === 'not_configured') {
                             unconfigBanner.hidden = false;

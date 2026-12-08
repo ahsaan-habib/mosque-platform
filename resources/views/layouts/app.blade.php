@@ -57,7 +57,7 @@
                 <nav class="hidden items-center gap-3 text-sm lg:flex xl:gap-4">
                     <a class="nav-link" href="{{ route('home') }}">{{ __('ui.nav.home') }}</a>
                     <a class="nav-link" href="{{ route('prayer.live') }}">{{ __('ui.nav.prayer_times') }}</a>
-                    <a class="nav-link" href="{{ route('ramadan') }}">{{ __('ui.nav.ramadan') }}</a>
+                    <a class="nav-link nav-link--ramadan" href="{{ route('ramadan') }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 2.6a9.6 9.6 0 1 0 6.8 16.5A8.2 8.2 0 0 1 14.6 2.6Z"/><path d="m19 3 .7 1.6 1.7.2-1.3 1.1.4 1.7L19 6.7l-1.5.9.4-1.7-1.3-1.1 1.7-.2Z"/></svg>{{ __('ui.nav.ramadan') }}</a>
                     <a class="nav-link" href="{{ route('notices.index') }}">{{ __('ui.nav.notices') }}</a>
                     {{-- Too wide for the row below 1280px: it moves into More there. --}}
                     <a class="nav-link hidden xl:inline" href="{{ route('announcements.index') }}">{{ __('ui.nav.announcements') }}</a>
@@ -169,7 +169,7 @@
                     <a class="mobile-menu__link" href="{{ route('home') }}">{{ __('ui.nav.home') }}</a>
                     <a class="mobile-menu__link"
                         href="{{ route('prayer.live') }}">{{ __('ui.nav.prayer_times') }}</a>
-                    <a class="mobile-menu__link" href="{{ route('ramadan') }}">{{ __('ui.nav.ramadan') }}</a>
+                    <a class="mobile-menu__link mobile-menu__link--ramadan" href="{{ route('ramadan') }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 2.6a9.6 9.6 0 1 0 6.8 16.5A8.2 8.2 0 0 1 14.6 2.6Z"/><path d="m19 3 .7 1.6 1.7.2-1.3 1.1.4 1.7L19 6.7l-1.5.9.4-1.7-1.3-1.1 1.7-.2Z"/></svg>{{ __('ui.nav.ramadan') }}</a>
                     <a class="mobile-menu__link" href="{{ route('notices.index') }}">{{ __('ui.nav.notices') }}</a>
                     <a class="mobile-menu__link"
                         href="{{ route('announcements.index') }}">{{ __('ui.nav.announcements') }}</a>

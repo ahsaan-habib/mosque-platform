@@ -58,6 +58,44 @@
         color: #047857;
     }
 
+    /* Ramadan: the one link dressed for the month — night green, gold
+       crescent, a slow glow. */
+    .nav-link--ramadan {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border-radius: 999px;
+        border: 1px solid rgba(217, 181, 109, 0.7);
+        background: linear-gradient(135deg, #0b3b2e 0%, #065f46 60%, #0b3b2e 100%);
+        padding: 0.38rem 0.95rem 0.38rem 0.75rem;
+        font-weight: 600;
+        color: #f3e6c8;
+        box-shadow: 0 6px 18px -8px rgba(11, 59, 46, 0.7);
+        animation: ramadan-glow 3.6s ease-in-out infinite;
+    }
+
+    .nav-link--ramadan:hover {
+        color: #fff7e0;
+        border-color: #e9c77f;
+        background: linear-gradient(135deg, #0f4a3a 0%, #047857 60%, #0f4a3a 100%);
+    }
+
+    .nav-link--ramadan svg {
+        width: 1rem;
+        height: 1rem;
+        color: #e9c77f;
+        filter: drop-shadow(0 0 4px rgba(233, 199, 127, 0.7));
+    }
+
+    @keyframes ramadan-glow {
+        0%, 100% { box-shadow: 0 6px 18px -8px rgba(11, 59, 46, 0.7), 0 0 0 0 rgba(233, 199, 127, 0); }
+        50% { box-shadow: 0 6px 18px -8px rgba(11, 59, 46, 0.7), 0 0 16px 1px rgba(233, 199, 127, 0.45); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nav-link--ramadan { animation: none; }
+    }
+
     .site-brand {
         display: inline-flex;
         align-items: center;
@@ -239,6 +277,21 @@
     .mobile-menu__link--donate {
         background: linear-gradient(180deg, rgba(254, 252, 232, 1), rgba(253, 230, 138, 0.28));
         color: #92400e;
+    }
+
+    .mobile-menu__link--ramadan {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        background: linear-gradient(135deg, #0b3b2e, #065f46);
+        color: #f3e6c8;
+        font-weight: 600;
+    }
+
+    .mobile-menu__link--ramadan svg {
+        width: 1.1rem;
+        height: 1.1rem;
+        color: #e9c77f;
     }
 
     .mobile-menu__link--admin {

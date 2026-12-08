@@ -567,10 +567,12 @@
             <div class="hx-ornament">{!! $starIcon !!}</div>
         </div>
 
+        {{-- Two columns of the same shape: a card that fills the row's height,
+             then its "See all" — so card edges and both links line up. --}}
         <div class="relative mt-14 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-            <div class="space-y-6">
+            <div class="flex flex-col gap-6">
                 @if ($featuredAnnouncement)
-                    <article class="hx-feature hx-tilt" data-hx-tilt="3" data-hx-reveal>
+                    <article class="hx-feature hx-feature--fill hx-tilt" data-hx-tilt="3" data-hx-reveal>
                         <div class="hx-stars hx-feature__stars" aria-hidden="true"></div>
                         <div class="hx-render hx-feature__lantern" data-hx-parallax="18" aria-hidden="true">
                             <img src="{{ asset('images/home/lantern.webp') }}" alt="" width="320" height="320" loading="lazy">
@@ -607,7 +609,8 @@
                 </div>
             </div>
 
-            <aside class="hx-timeline-panel" data-hx-reveal style="--hx-delay: 150ms">
+            <div class="flex flex-col gap-6">
+            <aside class="hx-timeline-panel flex-1" data-hx-reveal style="--hx-delay: 150ms">
                 <p class="section-kicker">{{ __('ui.nav.notices') }}</p>
                 <h3 class="hx-timeline-panel__title">{{ __('ui.home.notice_title') }}</h3>
                 <ol class="hx-timeline">
@@ -624,10 +627,11 @@
                         <li class="hx-empty">{{ __('ui.home.notices_empty') }}</li>
                     @endforelse
                 </ol>
-                <div class="mt-6">
+            </aside>
+                <div>
                     <a href="{{ route('notices.index') }}" class="hx-link">{{ __('ui.common.see_all') }} {!! $arrowIcon !!}</a>
                 </div>
-            </aside>
+            </div>
         </div>
     </section>
 
@@ -677,6 +681,80 @@
             <a href="{{ route('events.index') }}" class="hx-link">{{ __('ui.common.view_all_events') }} {!! $arrowIcon !!}</a>
         </div>
     </section>
+
+    {{-- Blog: a lead story and the next few, in the house arch and gold ──── --}}
+    @if ($blogPosts->isNotEmpty())
+        @php($lead = $blogPosts->first())
+        @php($blogDate = fn ($post) => ($post->published_at ?? $post->created_at)?->locale(app()->getLocale())->translatedFormat('j F Y'))
+        <section class="hx-section site-container mx-auto px-6 py-20">
+            <p class="hx-watermark font-arabic" aria-hidden="true">مقالات</p>
+            <div class="hx-head" data-hx-reveal>
+                <p class="section-kicker">{{ __('ui.home.blog_kicker') }}</p>
+                <h2 class="section-title">{{ __('ui.home.blog_title') }}</h2>
+                <div class="hx-ornament">{!! $starIcon !!}</div>
+                <p class="hx-blog__lede">{{ __('ui.home.blog_lede') }}</p>
+            </div>
+
+            <div class="hx-blog relative mt-14 {{ $blogPosts->count() === 1 ? 'hx-blog--single' : '' }}">
+                <a href="{{ route('blog.show', $lead) }}" class="hx-blog-lead hx-tilt" data-hx-tilt="3" data-hx-reveal>
+                    <div class="hx-blog-lead__media">
+                        @if ($lead->featured_image_url)
+                            <img src="{{ $lead->featured_image_url }}" alt="" loading="lazy">
+                        @else
+                            <div class="hx-blog-cover" aria-hidden="true"><span>{!! $starIcon !!}</span></div>
+                        @endif
+                        <div class="hx-blog-lead__shade" aria-hidden="true"></div>
+                    </div>
+                    <div class="hx-blog-lead__body">
+                        @if ($lead->category)
+                            <span class="hx-blog-pill">{{ $lead->category->name }}</span>
+                        @endif
+                        <h3 class="hx-blog-lead__title">{{ $lead->title }}</h3>
+                        @if ($lead->excerpt)
+                            <p class="hx-blog-lead__excerpt">{{ $lead->excerpt }}</p>
+                        @endif
+                        <p class="hx-blog-meta">
+                            <span>{{ $blogDate($lead) }}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{{ __('ui.home.blog_minutes', ['count' => $lead->reading_time_minutes ?: 1]) }}</span>
+                        </p>
+                        <span class="hx-blog-lead__cta">{{ __('ui.home.blog_read') }} {!! $arrowIcon !!}</span>
+                    </div>
+                </a>
+
+                @if ($blogPosts->count() > 1)
+                    <div class="hx-blog-list">
+                        @foreach ($blogPosts->slice(1) as $post)
+                            <a href="{{ route('blog.show', $post) }}" class="hx-blog-card" data-hx-reveal style="--hx-delay: {{ $loop->index * 120 }}ms">
+                                <div class="hx-blog-card__thumb">
+                                    @if ($post->featured_image_url)
+                                        <img src="{{ $post->featured_image_url }}" alt="" loading="lazy">
+                                    @else
+                                        <div class="hx-blog-cover" aria-hidden="true"><span>{!! $starIcon !!}</span></div>
+                                    @endif
+                                </div>
+                                <div class="hx-blog-card__body">
+                                    @if ($post->category)
+                                        <span class="hx-blog-card__cat">{{ $post->category->name }}</span>
+                                    @endif
+                                    <h3 class="hx-blog-card__title">{{ $post->title }}</h3>
+                                    <p class="hx-blog-meta">
+                                        <span>{{ $blogDate($post) }}</span>
+                                        <span aria-hidden="true">·</span>
+                                        <span>{{ __('ui.home.blog_minutes', ['count' => $post->reading_time_minutes ?: 1]) }}</span>
+                                    </p>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <div class="mt-12 text-center" data-hx-reveal>
+                <a href="{{ route('blog.index') }}" class="hx-link">{{ __('ui.home.blog_all') }} {!! $arrowIcon !!}</a>
+            </div>
+        </section>
+    @endif
 
     <section class="hx-section site-container mx-auto px-6 py-20">
         <p class="hx-watermark font-arabic" aria-hidden="true">صور</p>

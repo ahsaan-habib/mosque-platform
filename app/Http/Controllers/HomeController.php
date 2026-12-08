@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Models\BlogPost;
 use App\Models\Event;
 use App\Models\GalleryPhoto;
 use App\Models\Notice;
@@ -26,6 +27,9 @@ class HomeController extends Controller
             $announcements = Announcement::query()->published()->latest('publish_date')->take(3)->get();
             $events = Event::query()->upcoming()->take(3)->get();
             $gallery = GalleryPhoto::query()->visible()->take(6)->get();
+            // A featured post leads; otherwise the newest.
+            $blogPosts = BlogPost::query()->published()->with('category')
+                ->orderByDesc('is_featured')->latest('published_at')->take(4)->get();
             $todayTiming = $this->resolveActiveTiming();
             $nextTiming = $this->resolveNextTiming($todayTiming);
             [$posterSlides, $activePosterIndex] = $this->resolvePosterSlides();
@@ -35,6 +39,7 @@ class HomeController extends Controller
             $announcements = collect();
             $events = collect();
             $gallery = collect();
+            $blogPosts = collect();
             $todayTiming = null;
             $nextTiming = null;
             $posterSlides = collect();
@@ -46,7 +51,7 @@ class HomeController extends Controller
 
         $showJumuah = $this->shouldShowJumuah($todayTiming);
 
-        return view('home', compact('page', 'notices', 'announcements', 'events', 'gallery', 'todayTiming', 'prayers', 'showJumuah', 'nextTiming', 'nextPrayers', 'posterSlides', 'activePosterIndex'));
+        return view('home', compact('page', 'notices', 'announcements', 'events', 'gallery', 'blogPosts', 'todayTiming', 'prayers', 'showJumuah', 'nextTiming', 'nextPrayers', 'posterSlides', 'activePosterIndex'));
     }
 
     public function donate()

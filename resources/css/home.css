@@ -1609,6 +1609,279 @@
     }
 }
 
+/* Announcements: the lead card fills its column so it ends level with the
+   notices panel; its words sit in the middle of the extra height. */
+.hx-feature--fill {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Blog ───────────────────────────────────────────────────────────────── */
+.hx-blog__lede {
+    max-width: 34rem;
+    margin: 1.1rem auto 0;
+    color: var(--hx-muted);
+    line-height: 1.7;
+}
+
+.hx-blog {
+    display: grid;
+    gap: 1.75rem;
+}
+
+@media (min-width: 1024px) {
+    .hx-blog {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .hx-blog--single {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 56rem;
+        margin-inline: auto;
+    }
+}
+
+/* The lead story: the cover in a tall arch, the words on gold-lit glass. */
+.hx-blog-lead {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 30rem;
+    overflow: hidden;
+    border-radius: 12rem 12rem 1.9rem 1.9rem;
+    background: var(--hx-ink);
+    color: #fff;
+    box-shadow: var(--hx-shadow-lg);
+    isolation: isolate;
+}
+
+.hx-blog-lead::before {
+    content: '';
+    position: absolute;
+    inset: 0.6rem;
+    z-index: 2;
+    border: 1px solid rgba(243, 230, 200, 0.45);
+    border-radius: 11.5rem 11.5rem 1.5rem 1.5rem;
+    pointer-events: none;
+}
+
+.hx-blog-lead__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.hx-blog-lead__media img,
+.hx-blog-lead__media .hx-blog-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hx-blog-lead:hover .hx-blog-lead__media img {
+    transform: scale(1.05);
+}
+
+.hx-blog-lead__shade {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(5, 32, 24, 0) 25%, rgba(5, 32, 24, 0.55) 55%, rgba(5, 32, 24, 0.94) 100%);
+}
+
+.hx-blog-lead__body {
+    position: relative;
+    padding: 2.25rem 2.25rem 2.5rem;
+}
+
+.hx-blog-pill {
+    display: inline-flex;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f3e6c8, #d9b56d);
+    padding: 0.35rem 0.9rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #3b2a07;
+}
+
+.hx-blog-lead__title {
+    margin-top: 1rem;
+    font-family: var(--hx-serif);
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.hx-blog-lead__excerpt {
+    margin-top: 0.9rem;
+    max-width: 36rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.82);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.hx-blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+    font-size: 0.82rem;
+    color: var(--hx-muted);
+}
+
+.hx-blog-lead .hx-blog-meta {
+    color: rgba(243, 230, 200, 0.85);
+}
+
+.hx-blog-lead__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.4rem;
+    border-radius: 999px;
+    border: 1px solid rgba(243, 230, 200, 0.5);
+    padding: 0.65rem 1.25rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #f3e6c8;
+    transition: background 0.3s, color 0.3s;
+}
+
+.hx-blog-lead__cta svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.3s;
+}
+
+.hx-blog-lead:hover .hx-blog-lead__cta {
+    background: #f3e6c8;
+    color: var(--hx-ink);
+}
+
+.hx-blog-lead:hover .hx-blog-lead__cta svg {
+    transform: translateX(4px);
+}
+
+/* The next stories: a small arch window and the headline beside it. */
+.hx-blog-list {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+}
+
+.hx-blog-card {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+    border-radius: 1.6rem;
+    border: 1px solid var(--hx-line);
+    background: #fff;
+    padding: 0.8rem 1.25rem 0.8rem 0.8rem;
+    box-shadow: var(--hx-shadow-sm);
+    transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+}
+
+.hx-blog-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(184, 137, 59, 0.45);
+    box-shadow: var(--hx-shadow-lg);
+}
+
+.hx-blog-card__thumb {
+    height: 8.5rem;
+    overflow: hidden;
+    border-radius: 4rem 4rem 1rem 1rem;
+    background: var(--hx-emerald-soft);
+}
+
+.hx-blog-card__thumb img,
+.hx-blog-card__thumb .hx-blog-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s;
+}
+
+.hx-blog-card:hover .hx-blog-card__thumb img {
+    transform: scale(1.07);
+}
+
+.hx-blog-card__cat {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hx-gold-deep);
+}
+
+.hx-blog-card__title {
+    margin-top: 0.35rem;
+    font-family: var(--hx-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--hx-ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.hx-blog-card .hx-blog-meta {
+    margin-top: 0.5rem;
+}
+
+/* No cover image: emerald with a gold star, never an empty box. */
+.hx-blog-cover {
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(217, 181, 109, 0.35), transparent 60%),
+        linear-gradient(160deg, #0b3b2e, #047857);
+}
+
+.hx-blog-cover span {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: #f3e6c8;
+}
+
+@media (max-width: 639px) {
+    .hx-blog-lead {
+        min-height: 26rem;
+        border-radius: 8rem 8rem 1.5rem 1.5rem;
+    }
+
+    .hx-blog-lead::before {
+        border-radius: 7.5rem 7.5rem 1.2rem 1.2rem;
+    }
+
+    .hx-blog-lead__body {
+        padding: 1.75rem 1.5rem 2rem;
+    }
+
+    .hx-blog-card {
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .hx-blog-card__thumb {
+        height: 6.5rem;
+    }
+}
+
 /* Poster download ─────────────────────────────────────────────────────── */
 .hx-rmd-poster {
     display: grid;

@@ -626,7 +626,10 @@
                             <p class="hx-event__weekday">{{ $event->starts_at->translatedFormat('l') }}</p>
                             <p class="hx-event__day">{{ $event->starts_at->format('d') }}</p>
                             <p class="hx-event__month">{{ $event->starts_at->translatedFormat('F Y') }}</p>
-                            <span class="hx-event__time">{{ $event->starts_at->format('H:i') }}{{ $event->ends_at ? ' – ' . $event->ends_at->format('H:i') : '' }}</span>
+                            {{-- Midnight with no end time is an all-day date, such as an expected Eid. --}}
+                            @unless ($event->starts_at->format('H:i') === '00:00' && ! $event->ends_at)
+                                <span class="hx-event__time">{{ $event->starts_at->format('H:i') }}{{ $event->ends_at ? ' – ' . $event->ends_at->format('H:i') : '' }}</span>
+                            @endunless
                         </div>
                         <div class="hx-event__body">
                             <h3>{{ $event->localized('title') }}</h3>

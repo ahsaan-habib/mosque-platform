@@ -26,7 +26,9 @@
                         :label="__('ui.share.share_event')"
                     />
                     <div class="mt-5 flex flex-wrap gap-3 text-sm text-slate-500">
-                        <span class="rounded-full border border-emerald-900/10 px-4 py-2">{{ $event->starts_at->format('H:i') }}{{ $event->ends_at ? ' - ' . $event->ends_at->format('H:i') : '' }}</span>
+                        @unless ($event->starts_at->format('H:i') === '00:00' && ! $event->ends_at)
+                            <span class="rounded-full border border-emerald-900/10 px-4 py-2">{{ $event->starts_at->format('H:i') }}{{ $event->ends_at ? ' - ' . $event->ends_at->format('H:i') : '' }}</span>
+                        @endunless
                         @if ($event->localized('location'))
                             <span class="rounded-full border border-emerald-900/10 px-4 py-2">{{ $event->localized('location') }}</span>
                         @endif

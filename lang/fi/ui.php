@@ -108,6 +108,7 @@ return [
         'notices_empty' => 'Ilmoituksia ei ole vielä julkaistu.',
         'events_empty' => 'Tulevia ohjelmia julkaistaan täällä pian.',
         'location_kicker' => 'Sijainti',
+        'welcome_kicker' => 'Tervetuloa',
         'feedback_kicker' => 'Yhteisön ääni',
         'feedback_title' => 'Kerro palautteesi',
         'feedback_copy' => 'Auta meitä kehittymään! Koskipa asia rukousaikoja, tapahtumia, tiloja tai verkkosivustoa, äänesi on meille tärkeä.',

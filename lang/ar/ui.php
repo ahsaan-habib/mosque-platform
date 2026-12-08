@@ -210,6 +210,8 @@ return [
         'poster_subtitle' => 'ينتهي السحور عند الفجر · الإفطار عند المغرب',
         'poster_dates' => ':from – :to · عيد الفطر :eid',
         'poster_day_col' => 'رمضان · التاريخ',
+        'poster_fajr_short' => 'الفجر / السحور',
+        'poster_maghrib_short' => 'المغرب / الإفطار',
         'hours' => 'س',
         'minutes' => 'د',
     ],

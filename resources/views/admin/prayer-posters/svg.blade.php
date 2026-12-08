@@ -97,6 +97,8 @@
     @foreach ($columns as $column)
         @php
             $headerFontSize = $column['render_width'] < 110 ? 15 : ($column['render_width'] < 140 ? 17 : 20);
+            // A long label ("Maghrib / Iftar") shrinks to fit its column rather than spill over.
+            $headerFontSize = min($headerFontSize, (int) floor(($column['render_width'] - 14) * 1.75 / max(1, mb_strlen($column['label']))));
             $headerTextY = $headerY + ($headerFontSize >= 20 ? 36 : 35);
         @endphp
         <rect x="{{ $currentX }}" y="{{ $headerY }}" width="{{ $column['render_width'] }}"

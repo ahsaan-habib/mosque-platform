@@ -7,6 +7,7 @@ use App\Models\PrayerTiming;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Hijri dates counted from the month starts the mosque has entered.
@@ -52,6 +53,12 @@ class HijriMonths
     /** @return Collection<string, HijriMonthStart> */
     public function saved(): Collection
     {
+        // Before the migration has run (a fresh deploy), estimates stand in
+        // rather than every page that shows a Hijri date failing.
+        if ($this->saved === null && ! Schema::hasTable('hijri_month_starts')) {
+            return $this->saved = collect();
+        }
+
         return $this->saved ??= HijriMonthStart::query()
             ->orderBy('starts_on')
             ->get()

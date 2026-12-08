@@ -150,7 +150,7 @@
                         </div>
                     @else
                         <a href="{{ route('login') }}"
-                            class="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700">
+                            class="whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700">
                             Sign In
                         </a>
                     @endauth

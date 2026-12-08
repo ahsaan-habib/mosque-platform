@@ -20,7 +20,7 @@
         @if ($page->resolved_hero_image_url)
             <div class="md:col-span-2 space-y-4">
                 <img src="{{ $page->resolved_hero_image_url }}" alt="Current hero image" class="h-52 w-full rounded-[1.5rem] object-cover">
-                <label class="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" name="remove_hero_image" value="1"> Remove current hero image</label>
+                <label class="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" name="remove_hero_image" value="1"> Remove current hero image (the homepage then uses its built-in mosque backdrop)</label>
             </div>
         @endif
         <div>

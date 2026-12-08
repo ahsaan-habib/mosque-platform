@@ -111,7 +111,9 @@ class PageController extends Controller
         }
 
         if ($request->boolean('remove_hero_image')) {
+            // The form posts the URL field back filled in; removing must win over it.
             $existingUrl = null;
+            $data['hero_image'] = null;
         }
 
         if ($request->hasFile('hero_image_upload')) {

@@ -19,8 +19,13 @@
     )
 )
 @extends('layouts.app')
+@push('head')
+    @vite(['resources/css/home.css', 'resources/js/home.js'])
+@endpush
+
 
 @section('content')
+<div class="hx">
     @if ($posterSlides->isNotEmpty())
         <style>
             .poster-carousel-shell {
@@ -127,48 +132,77 @@
         </style>
     @endif
 
-    <section class="home-hero relative overflow-hidden">
-        @if ($page?->resolved_hero_image_url)
-            <div class="home-hero__media" aria-hidden="true">
-                <img src="{{ $page->resolved_hero_image_url }}" alt="" class="home-hero__image">
-            </div>
-        @endif
-        <div class="site-container mx-auto grid gap-10 px-6 py-16 md:py-24 lg:grid-cols-[1.08fr_0.92fr] lg:items-stretch">
-            <div class="reveal space-y-8">
-                <div
-                    class="inline-flex items-center gap-3 rounded-full border border-emerald-200 bg-white px-4 py-2 text-xs uppercase tracking-[0.35em] text-emerald-700 shadow-sm">
-                    <span class="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_18px_rgba(16,185,129,0.45)]"></span>
-                    {{ $siteLocation }}
+    @php($heroPhoto = $page?->resolved_hero_image_url)
+    {{-- A trailing Arabic name ("Masjid X مسجد ...") gets its own line, so Latin descenders never collide with it. --}}
+    @php($heroTitleParts = preg_match('/^(.*\p{Latin}.*?)\s*(\p{Arabic}[\p{Arabic}\s]*)$/u', (string) $heroTitle, $m) ? [$m[1], $m[2]] : [$heroTitle, null])
+    @php([$heroTitleMain, $heroTitleArabic] = $heroTitleParts)
+    <section class="home-hero hx-hero hx-hero--photo relative overflow-hidden">
+        <div class="home-hero__media" aria-hidden="true">
+            @if ($heroPhoto)
+                <img src="{{ $heroPhoto }}" alt="" class="home-hero__image">
+            @else
+                {{-- Default backdrop until the admin sets a hero photo. --}}
+                <img src="{{ asset('images/home/hero-backdrop.webp') }}"
+                    srcset="{{ asset('images/home/hero-backdrop-960.webp') }} 960w, {{ asset('images/home/hero-backdrop.webp') }} 1672w"
+                    sizes="100vw" alt="" width="1672" height="941" fetchpriority="high"
+                    class="home-hero__image home-hero__image--backdrop">
+            @endif
+        </div>
+        <div class="hx-stars hx-hero-stars" aria-hidden="true"></div>
+        <div class="site-container mx-auto grid gap-12 px-6 pb-16 pt-12 md:pb-24 md:pt-20 lg:grid-cols-[1.08fr_0.92fr] lg:items-stretch">
+            <div class="reveal flex flex-col justify-center space-y-9">
+                <div>
+                    <span class="hx-pill">
+                        <span class="hx-pill__dot" aria-hidden="true"></span>
+                        {{ $siteLocation }}
+                    </span>
                 </div>
-                <div class="space-y-5">
-                    <p class="font-arabic text-3xl text-emerald-700 md:text-4xl">السلام عليكم ورحمة الله وبركاته</p>
+                <div class="space-y-6">
+                    <p class="hx-greeting font-arabic">السلام عليكم ورحمة الله وبركاته</p>
                     @if ($heroTagline)
-                        <p class="max-w-2xl text-sm font-medium uppercase tracking-[0.32em] text-emerald-800/65">
-                            {{ $heroTagline }}</p>
+                        <p class="hx-tagline max-w-2xl">{{ $heroTagline }}</p>
                     @endif
-                    <h1 class="font-display max-w-4xl text-5xl font-semibold leading-tight md:text-7xl">
-                        {{ $heroTitle }}</h1>
-                    <p class="max-w-2xl text-lg leading-8 text-slate-600">
-                        {{ $heroSubtitle }}
-                    </p>
+                    <h1 class="hx-title max-w-4xl">
+                        {{ $heroTitleMain }}
+                        @if ($heroTitleArabic)
+                            <span class="hx-title__ar font-arabic" lang="ar">{{ $heroTitleArabic }}</span>
+                        @endif
+                    </h1>
+                    <p class="hx-lede max-w-2xl">{{ $heroSubtitle }}</p>
                 </div>
-                <div class="flex flex-wrap gap-4">
-                    <a href="{{ $page?->primary_cta_link ?? route('notices.index') }}"
-                        class="rounded-full bg-emerald-700 px-6 py-3 font-medium text-white transition hover:-translate-y-0.5 hover:bg-emerald-800">{{ $page?->localized('primary_cta_text') ?? __('ui.home.view_notices') }}</a>
-                    <a href="{{ route('prayer.live') }}"
-                        class="rounded-full border border-emerald-200 bg-white px-6 py-3 font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50">{{ __('ui.nav.prayer_times') }}</a>
-                    <a href="{{ route('donate') }}"
-                        class="rounded-full border border-amber-200 bg-amber-50 px-6 py-3 font-medium text-amber-900 transition hover:border-amber-300 hover:bg-amber-100">{{ __('ui.home.support_masjid') }}</a>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ $page?->primary_cta_link ?? route('notices.index') }}" class="hx-btn hx-btn--primary">
+                        {{ $page?->localized('primary_cta_text') ?? __('ui.home.view_notices') }}
+                        <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" /></svg>
+                    </a>
+                    <a href="{{ route('prayer.live') }}" class="hx-btn hx-btn--ghost">{{ __('ui.nav.prayer_times') }}</a>
+                    <a href="{{ route('donate') }}" class="hx-btn hx-btn--gold">{{ __('ui.home.support_masjid') }}</a>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-3">
+                <div class="grid gap-3 sm:grid-cols-3">
                     @foreach ($pageHighlights as $highlight)
-                        <div class="glass-card p-5">
-                            <p class="text-sm text-slate-600">{{ $highlight }}</p>
+                        <div class="hx-chip">
+                            <span class="hx-chip__icon" aria-hidden="true">
+                                @switch($loop->index % 3)
+                                    @case(0)
+                                        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-13a.75.75 0 0 0-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 0 0 0-1.5h-3.25V5Z" clip-rule="evenodd" /></svg>
+                                    @break
+                                    @case(1)
+                                        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 0 0-6 6c0 1.887-.454 3.665-1.257 5.234a.75.75 0 0 0 .515 1.076 32.94 32.94 0 0 0 3.256.508 3.5 3.5 0 0 0 6.972 0 32.933 32.933 0 0 0 3.256-.508.75.75 0 0 0 .515-1.076A11.448 11.448 0 0 1 16 8a6 6 0 0 0-6-6Zm0 14.5a2 2 0 0 1-1.95-1.557 33.54 33.54 0 0 0 3.9 0A2 2 0 0 1 10 16.5Z" /></svg>
+                                    @break
+                                    @default
+                                        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.25A2.75 2.75 0 0 1 18 6.75v8.5A2.75 2.75 0 0 1 15.25 18H4.75A2.75 2.75 0 0 1 2 15.25v-8.5A2.75 2.75 0 0 1 4.75 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1 5.5c-.69 0-1.25.56-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25H4.75Z" clip-rule="evenodd" /></svg>
+                                @endswitch
+                            </span>
+                            <p>{{ $highlight }}</p>
                         </div>
                     @endforeach
                 </div>
             </div>
 
+            <div class="hx-hero-visual">
+                <div class="hx-render hx-hero-crescent" data-hx-parallax="18" aria-hidden="true">
+                    <img src="{{ asset('images/home/hero-crescent.webp') }}" alt="" width="406" height="440">
+                </div>
             <div class="reveal hero-prayer-shell relative lg:flex lg:justify-end">
                 <div class="hero-prayer-card prayer-spotlight" data-prayer-widget
                     @if ($todayTiming) data-prayer-date="{{ $todayTiming->date?->format('Y-m-d') }}" data-prayers='@json($prayers)' @endif
@@ -245,6 +279,7 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </section>
 
@@ -274,16 +309,14 @@
 
     @if ($page?->localized('body'))
         <section class="site-container mx-auto px-6 py-8">
-            <div class="glass-card p-8">
+            <div class="hx-panel hx-prose" data-hx-reveal>
                 <div
-                    class="prose prose-slate max-w-none prose-headings:text-slate-900 prose-p:text-slate-600 prose-strong:text-slate-900 prose-a:text-emerald-700">
+                    class="prose prose-slate max-w-none prose-p:text-slate-600 prose-strong:text-slate-900 prose-a:text-emerald-700">
                     {!! $page->localized('body') !!}
                 </div>
             </div>
         </section>
     @endif
-
-
 
     @if ($posterSlides->isNotEmpty())
         <section class="site-container mx-auto px-6 py-8">
@@ -485,225 +518,240 @@
         </script>
     @endif
 
+    @php($arrowIcon = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" /></svg>')
+    @php($starIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" /><rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" /></svg>')
+    @php($featuredAnnouncement = $announcements->first())
 
+    <section class="hx-section site-container mx-auto px-6 pb-12 pt-24">
+        <p class="hx-watermark font-arabic" aria-hidden="true">أخبار</p>
+        <div class="hx-head" data-hx-reveal>
+            <p class="section-kicker">{{ __('ui.nav.announcements') }}</p>
+            <h2 class="section-title">{{ __('ui.home.announcement_title') }}</h2>
+            <div class="hx-ornament">{!! $starIcon !!}</div>
+        </div>
 
-    <section class="site-container mx-auto grid gap-8 px-6 py-10 lg:grid-cols-2">
-        <div
-            class="reveal rounded-[2rem] border border-emerald-900/10 bg-[linear-gradient(135deg,#ffffff,#fefce8)] p-8 shadow-[0_24px_70px_rgba(15,23,42,0.05)]">
-            <div class="flex items-end justify-between">
-                <div>
-                    <p class="section-kicker">{{ __('ui.nav.announcements') }}</p>
-                    <h2 class="section-title">{{ __('ui.home.announcement_title') }}</h2>
-                </div>
-                <a href="{{ route('announcements.index') }}"
-                    class="text-sm text-emerald-700">{{ __('ui.common.see_all') }}</a>
-            </div>
-            <div class="mt-6 space-y-4">
-                @forelse ($announcements as $announcement)
-                    <article class="glass-card p-5">
-                        <div class="flex items-center justify-between gap-4">
-                            <h3 class="text-xl font-semibold">{{ $announcement->localized('title') }}</h3>
-                            <span
-                                class="text-xs uppercase tracking-[0.3em] text-slate-400">{{ $announcement->publish_date->format('d M') }}</span>
+        <div class="relative mt-14 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+            <div class="space-y-6">
+                @if ($featuredAnnouncement)
+                    <article class="hx-feature hx-tilt" data-hx-tilt="3" data-hx-reveal>
+                        <div class="hx-stars hx-feature__stars" aria-hidden="true"></div>
+                        <div class="hx-render hx-feature__lantern" data-hx-parallax="18" aria-hidden="true">
+                            <img src="{{ asset('images/home/lantern.webp') }}" alt="" width="320" height="320" loading="lazy">
                         </div>
-                        <p class="mt-3 text-sm leading-7 text-slate-600">{{ $announcement->localized('summary') }}</p>
-                        <x-share-actions class="mt-4" :title="$announcement->localized('title')" :summary="$announcement->localized('summary')" :content="$announcement->localized('content')"
-                            :url="route('announcements.index')" />
-                    </article>
-                @empty
-                    <div class="glass-card p-5 text-slate-600">{{ __('ui.home.announcements_empty') }}</div>
-                @endforelse
-            </div>
-        </div>
-        <div
-            class="reveal rounded-[2rem] border border-emerald-900/10 bg-[linear-gradient(135deg,#ffffff,#ecfdf5)] p-8 shadow-[0_24px_70px_rgba(15,23,42,0.05)]">
-            <div class="flex items-end justify-between">
-                <div>
-                    <p class="section-kicker">{{ __('ui.nav.notices') }}</p>
-                    <h2 class="section-title">{{ __('ui.home.notice_title') }}</h2>
-                </div>
-                <a href="{{ route('notices.index') }}"
-                    class="text-sm text-emerald-700">{{ __('ui.common.see_all') }}</a>
-            </div>
-            <div class="mt-6 space-y-4">
-                @forelse ($notices as $notice)
-                    <article class="glass-card p-5">
-                        <div class="flex items-center justify-between gap-4">
-                            <h3 class="text-xl font-semibold">{{ $notice->localized('title') }}</h3>
-                            <span
-                                class="text-xs uppercase tracking-[0.3em] text-slate-400">{{ $notice->publish_date->format('d M') }}</span>
+                        <div class="relative">
+                            <p class="hx-feature__date">
+                                {{ $featuredAnnouncement->publish_date->translatedFormat('d F Y') }}
+                            </p>
+                            <h3 class="hx-feature__title">{{ $featuredAnnouncement->localized('title') }}</h3>
+                            <p class="hx-feature__summary">{{ $featuredAnnouncement->localized('summary') }}</p>
+                            <x-share-actions class="mt-7" :title="$featuredAnnouncement->localized('title')" :summary="$featuredAnnouncement->localized('summary')" :content="$featuredAnnouncement->localized('content')"
+                                :url="route('announcements.index')" />
                         </div>
-                        <p class="mt-3 text-sm leading-7 text-slate-600">{{ $notice->localized('summary') }}</p>
-                        <x-share-actions class="mt-4" :title="$notice->localized('title')" :summary="$notice->localized('summary')" :content="$notice->localized('content')"
-                            :url="route('notices.index')" />
                     </article>
-                @empty
-                    <div class="glass-card p-5 text-slate-600">{{ __('ui.home.notices_empty') }}</div>
-                @endforelse
-            </div>
-        </div>
-    </section>
 
-
-
-    <section class="site-container mx-auto px-6 py-10">
-        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-                <p class="section-kicker">{{ __('ui.nav.events') }}</p>
-                <h2 class="section-title">{{ __('ui.home.events_title') }}</h2>
-            </div>
-            <a href="{{ route('events.index') }}"
-                class="text-sm text-emerald-700">{{ __('ui.common.view_all_events') }}</a>
-        </div>
-        <div class="mt-8 grid gap-5 lg:grid-cols-3">
-            @forelse ($events as $event)
-                <article class="reveal glass-card p-6">
-                    <p class="text-xs uppercase tracking-[0.32em] text-emerald-700/50">
-                        {{ $event->starts_at->format('d M Y') }}</p>
-                    <h3 class="mt-4 text-2xl font-semibold">{{ $event->localized('title') }}</h3>
-                    <p class="mt-3 text-sm leading-7 text-slate-600">{{ $event->localized('summary') }}</p>
-                    <x-share-actions class="mt-4" :title="$event->localized('title')" :summary="$event->localized('summary')" :content="$event->localized('content')"
-                        :url="route('events.index')" />
-                    <div class="mt-5 text-sm text-slate-500">
-                        <p>{{ $event->starts_at->format('H:i') }}{{ $event->ends_at ? ' - ' . $event->ends_at->format('H:i') : '' }}
-                        </p>
-                        <p class="mt-1">{{ $event->localized('location') }}</p>
-                    </div>
-                </article>
-            @empty
-                <div class="glass-card col-span-full p-6 text-slate-600">{{ __('ui.home.events_empty') }}</div>
-            @endforelse
-        </div>
-    </section>
-
-    <section class="site-container mx-auto px-6 py-10">
-        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-                <p class="section-kicker">{{ __('ui.nav.gallery') }}</p>
-                <h2 class="section-title">{{ __('ui.home.gallery_title') }}</h2>
-            </div>
-            <a href="{{ route('gallery.index') }}"
-                class="text-sm text-emerald-700">{{ __('ui.common.open_gallery') }}</a>
-        </div>
-        <div class="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            @forelse ($gallery as $photo)
-                <figure class="reveal group overflow-hidden rounded-[2rem] border border-emerald-900/10 bg-white">
-                    <img src="{{ $photo->resolved_image_url }}" alt="{{ $photo->localized('title') }}"
-                        class="h-72 w-full object-cover transition duration-700 group-hover:scale-105">
-                    <figcaption class="p-5">
-                        <p class="text-xl font-semibold">{{ $photo->localized('title') }}</p>
-                        <p class="mt-2 text-sm text-slate-600">{{ $photo->localized('caption') }}</p>
-                    </figcaption>
-                </figure>
-            @empty
-                <div class="glass-card col-span-full p-6 text-slate-600">{{ __('ui.home.gallery_empty') }}
-                </div>
-            @endforelse
-        </div>
-    </section>
-
-    @if (
-        ($siteSettings?->map_embed_url ?:
-            ($siteSettings?->localized('address')
-                ? 'https://www.google.com/maps?q=' . rawurlencode($siteSettings->localized('address')) . '&output=embed'
-                : null)) ||
-            ($siteSettings?->map_link ?:
-                ($siteSettings?->localized('address')
-                    ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($siteSettings->localized('address'))
-                    : null)))
-        <section class="site-container mx-auto px-6 py-10">
-            <div class="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-                <div class="reveal">
-                    <p class="section-kicker">{{ __('ui.home.location_kicker') }}</p>
-                    <h2 class="section-title">{{ $siteSettings?->localized('map_section_title') ?? __('ui.map.title') }}
-                    </h2>
-                    <p class="section-copy">
-                        {{ $siteSettings?->localized('map_section_text') ?? __('ui.map.copy') }}
-                    </p>
-                    @if ($siteSettings?->localized('address'))
-                        <div
-                            class="mt-6 rounded-[1.6rem] border border-emerald-900/10 bg-white p-5 text-sm leading-7 text-slate-600">
-                            {{ $siteSettings->localized('address') }}
+                    @if ($announcements->count() > 1)
+                        <div class="grid gap-6 sm:grid-cols-2">
+                            @foreach ($announcements->slice(1) as $announcement)
+                                <article class="hx-mini hx-tilt" data-hx-tilt="4" data-hx-reveal style="--hx-delay: {{ $loop->index * 120 }}ms">
+                                    <p class="hx-mini__date">{{ $announcement->publish_date->translatedFormat('d M Y') }}</p>
+                                    <h3>{{ $announcement->localized('title') }}</h3>
+                                    <p class="mt-2 text-sm leading-7">{{ $announcement->localized('summary') }}</p>
+                                    <x-share-actions class="mt-5" :title="$announcement->localized('title')" :summary="$announcement->localized('summary')" :content="$announcement->localized('content')"
+                                        :url="route('announcements.index')" />
+                                </article>
+                            @endforeach
                         </div>
                     @endif
-                    @if ($siteSettings?->map_link || $siteSettings?->localized('address'))
-                        <div class="mt-6">
-                            <a href="{{ $siteSettings?->map_link ?: 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($siteSettings?->localized('address') ?? '') }}"
-                                target="_blank" rel="noopener noreferrer"
-                                class="rounded-full bg-emerald-700 px-6 py-3 font-medium text-white transition hover:-translate-y-0.5 hover:bg-emerald-800">{{ __('ui.common.open_in_maps') }}</a>
-                        </div>
-                    @endif
-                </div>
-                @if ($siteSettings?->map_embed_url || $siteSettings?->localized('address'))
-                    <div
-                        class="reveal overflow-hidden rounded-[2rem] border border-emerald-900/10 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
-                        <iframe
-                            src="{{ $siteSettings?->map_embed_url ?: 'https://www.google.com/maps?q=' . rawurlencode($siteSettings?->localized('address') ?? '') . '&output=embed' }}"
-                            class="h-[420px] w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                            allowfullscreen></iframe>
-                    </div>
+                @else
+                    <div class="hx-empty">{{ __('ui.home.announcements_empty') }}</div>
                 @endif
+                <div>
+                    <a href="{{ route('announcements.index') }}" class="hx-link">{{ __('ui.common.see_all') }} {!! $arrowIcon !!}</a>
+                </div>
+            </div>
+
+            <aside class="hx-timeline-panel" data-hx-reveal style="--hx-delay: 150ms">
+                <p class="section-kicker">{{ __('ui.nav.notices') }}</p>
+                <h3 class="hx-timeline-panel__title">{{ __('ui.home.notice_title') }}</h3>
+                <ol class="hx-timeline">
+                    @forelse ($notices as $notice)
+                        <li class="hx-timeline__item">
+                            <span class="hx-timeline__dot" aria-hidden="true">{!! $starIcon !!}</span>
+                            <p class="hx-timeline__date">{{ $notice->publish_date->translatedFormat('d M Y') }}</p>
+                            <h4>{{ $notice->localized('title') }}</h4>
+                            <p class="mt-1.5 text-sm leading-7">{{ $notice->localized('summary') }}</p>
+                            <x-share-actions class="mt-3" :title="$notice->localized('title')" :summary="$notice->localized('summary')" :content="$notice->localized('content')"
+                                :url="route('notices.index')" />
+                        </li>
+                    @empty
+                        <li class="hx-empty">{{ __('ui.home.notices_empty') }}</li>
+                    @endforelse
+                </ol>
+                <div class="mt-6">
+                    <a href="{{ route('notices.index') }}" class="hx-link">{{ __('ui.common.see_all') }} {!! $arrowIcon !!}</a>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="hx-section site-container mx-auto px-6 py-20">
+        <p class="hx-watermark font-arabic" aria-hidden="true">فعاليات</p>
+        <div class="hx-head" data-hx-reveal>
+            <div class="hx-render hx-head__render" data-hx-parallax="14" aria-hidden="true">
+                <img src="{{ asset('images/home/calendar.webp') }}" alt="" width="320" height="320" loading="lazy">
+            </div>
+            <p class="section-kicker">{{ __('ui.nav.events') }}</p>
+            <h2 class="section-title">{{ __('ui.home.events_title') }}</h2>
+            <div class="hx-ornament">{!! $starIcon !!}</div>
+        </div>
+        <div class="relative mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            @forelse ($events as $event)
+                <div data-hx-reveal style="--hx-delay: {{ $loop->index * 120 }}ms">
+                    <article class="hx-event hx-tilt" data-hx-tilt="5">
+                        <div class="hx-event__arch">
+                            <div class="hx-stars hx-event__stars" aria-hidden="true"></div>
+                            <p class="hx-event__weekday">{{ $event->starts_at->translatedFormat('l') }}</p>
+                            <p class="hx-event__day">{{ $event->starts_at->format('d') }}</p>
+                            <p class="hx-event__month">{{ $event->starts_at->translatedFormat('F Y') }}</p>
+                            <span class="hx-event__time">{{ $event->starts_at->format('H:i') }}{{ $event->ends_at ? ' – ' . $event->ends_at->format('H:i') : '' }}</span>
+                        </div>
+                        <div class="hx-event__body">
+                            <h3>{{ $event->localized('title') }}</h3>
+                            <p class="mt-3 text-sm leading-7">{{ $event->localized('summary') }}</p>
+                            @if ($event->localized('location'))
+                                <p class="hx-meta mt-4">
+                                    <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 0 0 2.273 1.765 11.842 11.842 0 0 0 .976.544l.062.029.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" /></svg>
+                                    {{ $event->localized('location') }}
+                                </p>
+                            @endif
+                            <x-share-actions class="mt-auto pt-5" :title="$event->localized('title')" :summary="$event->localized('summary')" :content="$event->localized('content')"
+                                :url="route('events.index')" />
+                        </div>
+                    </article>
+                </div>
+            @empty
+                <div class="hx-empty col-span-full">{{ __('ui.home.events_empty') }}</div>
+            @endforelse
+        </div>
+        <div class="mt-12 text-center" data-hx-reveal>
+            <a href="{{ route('events.index') }}" class="hx-link">{{ __('ui.common.view_all_events') }} {!! $arrowIcon !!}</a>
+        </div>
+    </section>
+
+    <section class="hx-section site-container mx-auto px-6 py-20">
+        <p class="hx-watermark font-arabic" aria-hidden="true">صور</p>
+        <div class="hx-head" data-hx-reveal>
+            <p class="section-kicker">{{ __('ui.nav.gallery') }}</p>
+            <h2 class="section-title">{{ __('ui.home.gallery_title') }}</h2>
+            <div class="hx-ornament">{!! $starIcon !!}</div>
+        </div>
+        @if ($gallery->isNotEmpty())
+            <div class="hx-arches relative mt-14">
+                @foreach ($gallery as $photo)
+                    <figure class="hx-arch" data-hx-reveal style="--hx-delay: {{ ($loop->index % 3) * 120 }}ms">
+                        <div class="hx-arch__window">
+                            <img src="{{ $photo->resolved_image_url }}" alt="{{ $photo->localized('title') }}" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <p class="hx-arch__title">{{ $photo->localized('title') }}</p>
+                            @if ($photo->localized('caption'))
+                                <p class="hx-arch__caption">{{ $photo->localized('caption') }}</p>
+                            @endif
+                        </figcaption>
+                    </figure>
+                @endforeach
+            </div>
+        @else
+            <div class="hx-empty mt-14">{{ __('ui.home.gallery_empty') }}</div>
+        @endif
+        <div class="mt-12 text-center" data-hx-reveal>
+            <a href="{{ route('gallery.index') }}" class="hx-link">{{ __('ui.common.open_gallery') }} {!! $arrowIcon !!}</a>
+        </div>
+    </section>
+
+    @php($homeAddress = $siteSettings?->localized('address'))
+    @php($mapEmbedUrl = $siteSettings?->map_embed_url ?: ($homeAddress ? 'https://www.google.com/maps?q=' . rawurlencode($homeAddress) . '&output=embed' : null))
+    @php($mapLinkUrl = $siteSettings?->map_link ?: ($homeAddress ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($homeAddress) : null))
+    @if ($mapEmbedUrl || $mapLinkUrl)
+        <section class="site-container mx-auto px-6 py-14">
+            <div class="hx-map {{ $mapEmbedUrl ? 'hx-map--embed' : '' }}" data-hx-reveal>
+                @if ($mapEmbedUrl)
+                    <iframe src="{{ $mapEmbedUrl }}" title="{{ $siteSettings?->localized('map_section_title') ?? __('ui.map.title') }}"
+                        loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                @endif
+                <div class="hx-map__card">
+                    <div class="hx-render hx-map__pin" aria-hidden="true">
+                        <img src="{{ asset('images/home/map-pin.webp') }}" alt="" width="320" height="320" loading="lazy">
+                    </div>
+                    <p class="section-kicker">{{ __('ui.home.location_kicker') }}</p>
+                    <h2 class="section-title text-[2.1rem] md:text-[2.5rem]">{{ $siteSettings?->localized('map_section_title') ?? __('ui.map.title') }}</h2>
+                    <p class="section-copy">{{ $siteSettings?->localized('map_section_text') ?? __('ui.map.copy') }}</p>
+                    @if ($homeAddress)
+                        <div class="hx-address">
+                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 0 0 2.273 1.765 11.842 11.842 0 0 0 .976.544l.062.029.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" /></svg>
+                            <span>{{ $homeAddress }}</span>
+                        </div>
+                    @endif
+                    @if ($mapLinkUrl)
+                        <div class="mt-6">
+                            <a href="{{ $mapLinkUrl }}" target="_blank" rel="noopener noreferrer" class="hx-btn hx-btn--primary">{{ __('ui.common.open_in_maps') }} {!! $arrowIcon !!}</a>
+                        </div>
+                    @endif
+                </div>
             </div>
         </section>
     @endif
 
-    <section class="site-container mx-auto px-6 py-8">
-        <div class="donation-home-card reveal">
-            <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+    <section class="site-container mx-auto px-6 py-14">
+        <div class="hx-panel hx-panel--gold-edge hx-donate" data-hx-reveal>
+            <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
                 <div>
                     <p class="section-kicker">{{ __('ui.donation.kicker') }}</p>
-                    <h2 class="section-title">
-                        {{ $siteSettings?->localized('donation_section_title') ?? __('ui.donation.home_title') }}</h2>
-                    <p class="section-copy">
-                        {{ $siteSettings?->localized('donation_section_text') ?? __('ui.donation.home_copy') }}
-                    </p>
-                    <div class="mt-6 rounded-[1.6rem] border border-emerald-900/10 bg-white/70 p-5">
-                        <p class="mt-4 text-sm leading-7 text-slate-600">
-                            {{ $siteSettings?->localized('donation_reference_notice') ?? __('ui.donation.reference_notice') }}
-                        </p>
+                    <h2 class="section-title">{{ $siteSettings?->localized('donation_section_title') ?? __('ui.donation.home_title') }}</h2>
+                    <p class="section-copy">{{ $siteSettings?->localized('donation_section_text') ?? __('ui.donation.home_copy') }}</p>
+                    <div class="hx-note mt-7">
+                        <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z" clip-rule="evenodd" /></svg>
+                        <p>{{ $siteSettings?->localized('donation_reference_notice') ?? __('ui.donation.reference_notice') }}</p>
                     </div>
-                    <div class="mt-6 flex flex-wrap gap-4">
-                        <a href="{{ route('donate') }}"
-                            class="rounded-full bg-emerald-700 px-6 py-3 font-medium text-white transition hover:-translate-y-0.5 hover:bg-emerald-800">{{ __('ui.common.donation_details') }}</a>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a href="{{ route('donate') }}" class="hx-btn hx-btn--primary">{{ __('ui.common.donation_details') }} {!! $arrowIcon !!}</a>
                         @if ($siteSettings?->donation_url)
-                            <a href="{{ $siteSettings->donation_url }}"
-                                class="rounded-full border border-emerald-200 bg-white px-6 py-3 font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50">{{ __('ui.common.give_online') }}</a>
+                            <a href="{{ $siteSettings->donation_url }}" class="hx-btn hx-btn--gold">{{ __('ui.common.give_online') }}</a>
                         @endif
                     </div>
                 </div>
-                @if ($siteSettings?->resolved_donation_image_url)
-                    <div class="donation-home-card__visual">
-                        <img src="{{ $siteSettings->resolved_donation_image_url }}"
-                            alt="{{ __('ui.donation.mosque_account') }}"
-                            class="w-full rounded-[2rem] border border-white/70 shadow-[0_24px_70px_rgba(15,23,42,0.15)]">
+                <div class="hx-donate__visual">
+                    <div class="hx-render hx-donate__heart" data-hx-parallax="24" aria-hidden="true">
+                        <img src="{{ asset('images/home/donate-heart.webp') }}" alt="" width="640" height="640" loading="lazy">
                     </div>
-                @endif
+                    @if ($siteSettings?->resolved_donation_image_url)
+                        <img src="{{ $siteSettings->resolved_donation_image_url }}" alt="{{ __('ui.donation.mosque_account') }}"
+                            class="hx-donate__account relative z-[1]" loading="lazy">
+                    @endif
+                </div>
             </div>
         </div>
     </section>
 
-    {{-- ── Community Feedback CTA ────────────────────────────────────────────── --}}
-    <section class="site-container mx-auto px-6 py-8">
-        <div class="reveal rounded-[2rem] border border-emerald-900/10 bg-[linear-gradient(135deg,#f0fdf4,#ffffff)] p-8 shadow-[0_24px_70px_rgba(15,23,42,0.05)]">
-            <div class="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-                <div>
-                    <p class="section-kicker">Community Voice</p>
-                    <h2 class="section-title">Share Your Feedback</h2>
-                    <p class="section-copy">Help us improve! Whether it's about prayer times, events, facilities, or the website — your voice matters to us.</p>
+    <section class="site-container mx-auto px-6 pb-20 pt-6">
+        <div class="hx-panel hx-band" data-hx-reveal>
+            <div class="flex flex-col gap-8 lg:flex-row lg:items-center">
+                <div class="hx-render hx-band__render" data-hx-parallax="14" aria-hidden="true">
+                    <img src="{{ asset('images/home/feedback.webp') }}" alt="" width="320" height="320" loading="lazy">
                 </div>
-                <div class="flex flex-wrap gap-4">
-                    <a href="{{ route('feedback.create') }}"
-                        class="rounded-full bg-emerald-700 px-6 py-3 font-medium text-white transition hover:-translate-y-0.5 hover:bg-emerald-800">
-                        Give Feedback
-                    </a>
+                <div class="flex-1">
+                    <p class="section-kicker">{{ __('ui.home.feedback_kicker') }}</p>
+                    <h2 class="section-title text-[2.1rem] md:text-[2.6rem]">{{ __('ui.home.feedback_title') }}</h2>
+                    <p class="section-copy">{{ __('ui.home.feedback_copy') }}</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ route('feedback.create') }}" class="hx-btn hx-btn--primary">{{ __('ui.home.give_feedback') }}</a>
                     @guest
-                        <a href="{{ route('register') }}"
-                            class="rounded-full border border-emerald-200 bg-white px-6 py-3 font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50">
-                            Join Community
-                        </a>
+                        <a href="{{ route('register') }}" class="hx-btn hx-btn--ghost">{{ __('ui.home.join_community') }}</a>
                     @endguest
                 </div>
             </div>
         </div>
     </section>
+</div>
 @endsection

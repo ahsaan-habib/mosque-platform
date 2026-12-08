@@ -56,4 +56,22 @@ class PrayerTimeGeneratorTest extends TestCase
 
         return ($hours * 60) + $minutes;
     }
+
+    public function test_the_days_the_clocks_change_use_that_days_offset(): void
+    {
+        $generator = new PrayerTimeGenerator;
+        $settings = [
+            'latitude' => 62.6010, 'longitude' => 29.7636, 'timezone' => 'Europe/Helsinki',
+            'fajr_angle' => 15, 'isha_angle' => 15, 'asr_method' => 'standard', 'offsets' => [],
+        ];
+
+        // Summer time starts at 03:00 on 29 March 2026 and ends at 04:00 on 25 October:
+        // sunrise jumps by about an hour that day (the mosque's own sheet: +56 and -57 minutes).
+        foreach ([['2026-03-28', '2026-03-29', 56], ['2026-10-24', '2026-10-25', -57]] as [$before, $change, $shift]) {
+            $a = $this->minutes($generator->generateDay(CarbonImmutable::parse($before), $settings)['sunrise']);
+            $b = $this->minutes($generator->generateDay(CarbonImmutable::parse($change), $settings)['sunrise']);
+
+            $this->assertEqualsWithDelta($shift, $b - $a, 3, "Sunrise on {$change}");
+        }
+    }
 }
